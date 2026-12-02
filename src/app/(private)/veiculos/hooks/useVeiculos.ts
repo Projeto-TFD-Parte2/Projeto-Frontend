@@ -50,7 +50,10 @@ export default function useVeiculos() {
   };
 
   const handleOpenEdit = (veiculo: VeiculoType) => {
-    form.reset({ ...veiculo });
+    form.reset({
+      ...veiculo,
+      renavam: veiculo.renavam ?? "",
+    });
 
     setIsEditing(true);
     setVeiculoSelecionado(veiculo);
@@ -64,14 +67,19 @@ export default function useVeiculos() {
   };
 
   const onSubmit = async (data: VeiculoFormData) => {
+    const payload: VeiculoFormData = {
+      ...data,
+      renavam: data.renavam?.trim() || null,
+    };
+
     if (isEditing && veiculoSelecionado) {
-      await editVeiculoMutation.mutateAsync({ id: veiculoSelecionado.id, data });
+      await editVeiculoMutation.mutateAsync({ id: veiculoSelecionado.id, data: payload });
       setIsModalOpen(false);
 
       return;
     }
 
-    await createVeiculoMutation.mutateAsync(data);
+    await createVeiculoMutation.mutateAsync(payload);
     setIsModalOpen(false);
   };
 

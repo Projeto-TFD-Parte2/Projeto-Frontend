@@ -27,7 +27,7 @@ export default function VeiculoInfoView({ veiculo }: { veiculo: VeiculoType }) {
       <div className="flex flex-col gap-1">
         <span className="text-xs font-medium text-muted-foreground">Renavam</span>
 
-        <span className="text-sm text-slate-900">{veiculo.renavam}</span>
+        <span className="text-sm text-slate-900">{veiculo.renavam || "-"}</span>
       </div>
 
       <div className="flex flex-col gap-1">

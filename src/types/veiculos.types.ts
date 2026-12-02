@@ -10,7 +10,7 @@ export type VeiculoType = {
   nome: string;
   placa: string;
   ano: number;
-  renavam: string;
+  renavam?: string | null;
   tipo: TipoVeiculo;
   ativo?: boolean;
   createdAt: string;

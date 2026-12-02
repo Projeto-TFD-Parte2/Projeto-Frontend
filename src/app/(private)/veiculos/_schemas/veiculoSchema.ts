@@ -12,7 +12,14 @@ export const veiculoSchema = z.object({
     .min(1900)
     .max(new Date().getFullYear() + 1, "Ano inválido"),
 
-  renavam: z.string().length(11, "Renavam deve possuir 11 dígitos"),
+  renavam: z
+    .string()
+    .trim()
+    .refine((val) => val.length === 0 || val.length === 11, {
+      message: "Renavam deve possuir 11 dígitos",
+    })
+    .nullable()
+    .optional(),
 
   tipo: z.enum(TipoVeiculo),
 });

@@ -52,12 +52,9 @@ export default function VeiculoFields() {
       </Field>
 
       <Field>
-        <FieldLabel>
-          Número do Renavam <span className="text-destructive">*</span>
-        </FieldLabel>
+        <FieldLabel>Número do Renavam</FieldLabel>
 
         <Input
-          required
           className="bg-muted/40 py-5 px-2"
           placeholder="Preencha aqui"
           {...register("renavam")}

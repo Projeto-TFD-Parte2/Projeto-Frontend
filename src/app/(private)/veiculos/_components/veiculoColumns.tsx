@@ -36,6 +36,7 @@ export default function getVehicleColumns({
     {
       accessorKey: "renavam",
       header: "Renavam",
+      cell: ({ row }) => row.original.renavam || "-",
     },
 
     {
