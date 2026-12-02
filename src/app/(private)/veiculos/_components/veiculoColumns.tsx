@@ -9,7 +9,7 @@ import Badge from "@/src/components/ui/Badge";
 interface VehicleColumnsProps {
   onEdit: (vehicle: VeiculoType) => void;
   onDelete: (vehicle: VeiculoType) => void;
-
+  onReativar?: (vehicle: VeiculoType) => void;
 }
 
 export default function getVehicleColumns({
