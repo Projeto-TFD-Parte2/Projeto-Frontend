@@ -102,7 +102,7 @@ export default function useMotoristas() {
       nome: data.nome,
       email: data.email,
       password: data.password,
-      role: RoleUsuario.Operador,
+      role: RoleUsuario.Motorista,
       motorista: {
         cpf: data.cpf,
         endereco: data.endereco,

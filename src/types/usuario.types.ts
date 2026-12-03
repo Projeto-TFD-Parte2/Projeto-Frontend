@@ -4,7 +4,7 @@ export type UsuarioIdType = number;
 
 export enum RoleUsuario {
   Admin = "ADMIN",
-  Operador = "OPERADOR",
+  Motorista = "MOTORISTA",
 }
 
 export type UsuarioType = {

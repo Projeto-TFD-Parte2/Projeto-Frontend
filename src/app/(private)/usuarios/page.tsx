@@ -74,7 +74,7 @@ export default function UsuariosPage() {
               column: "role",
               options: [
                 { label: "Administradores", value: RoleUsuario.Admin },
-                { label: "Operadores", value: RoleUsuario.Operador },
+                { label: "Motoristas", value: RoleUsuario.Motorista },
               ],
             }}
           />

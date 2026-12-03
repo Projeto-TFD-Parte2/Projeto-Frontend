@@ -30,12 +30,12 @@ export default function getUsuarioColumns({ onEdit, onEditSenha }: UsuarioColumn
       cell: ({ row }) => {
         const variantMap: Record<UsuarioType["role"], BadgeVariant> = {
           ADMIN: "info",
-          OPERADOR: "warning",
+          MOTORISTA: "warning",
         };
 
         const labelMap: Record<UsuarioType["role"], string> = {
           ADMIN: "Administrador",
-          OPERADOR: "Operador",
+          MOTORISTA: "Motorista",
         };
 
         return <Badge variant={variantMap[row.original.role]}>{labelMap[row.original.role]}</Badge>;
