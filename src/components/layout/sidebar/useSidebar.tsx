@@ -4,6 +4,7 @@ import { Rotas } from "@/src/constants/route.constants";
 import useAuth from "@/src/hooks/useAuth";
 import { LayoutDashboard, Users, User, Bus, UserCog, Route } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
+import { Search } from "lucide-react";
 
 export default function useSidebar() {
   const router = useRouter();
@@ -17,6 +18,7 @@ export default function useSidebar() {
     { id: "passengers", label: "Passageiros", icon: Users, path: Rotas.Passageiros },
     { id: "trips", label: "Viagens", icon: Route, path: Rotas.Viagens },
     { id: "users", label: "Gestão de Usuários", icon: UserCog, path: Rotas.Usuarios },
+    { id: "esus", label: "Buscar no e-SUS",icon: Search, path: Rotas.Esus },
   ] as const;
 
   return { menuItems, router, loading, pathname };
