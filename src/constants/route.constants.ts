@@ -5,5 +5,6 @@ export enum Rotas {
   Passageiros = "/passageiros",
   Usuarios = "/usuarios",
   Viagens = "/viagens",
+  Esus = "/esus",
   Login = "/login",
 }
