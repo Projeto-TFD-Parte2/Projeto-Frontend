@@ -31,7 +31,8 @@ provider.interceptors.request.use((config) => {
 provider.interceptors.response.use(
   (response: AxiosResponse) => response,
   async (error: AxiosError) => {
-    if (error.status === HttpStatusCode.Unauthorized) {
+    const status = error.response?.status ?? error.status;
+    if (status === HttpStatusCode.Unauthorized) {
       if (typeof window !== "undefined") {
         deleteCookie(authConstants.NAME_TOKEN_IN_STORAGE);
 

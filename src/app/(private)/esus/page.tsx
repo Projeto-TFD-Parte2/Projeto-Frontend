@@ -34,7 +34,7 @@ const fieldAliases: Array<{ label: string; keys: string[] }> = [
   { label: "Nome da mãe", keys: ["nomeMae", "nomeDaMae", "motherName"] },
   {
     label: "Telefone",
-    keys: ["telefone", "celular", "phone", "telefoneCelular"],
+    keys: ["telefone", "celular", "phone", "telefoneCelular", "telefoneResidencial"],
   },
   {
     label: "Endereço",
@@ -60,6 +60,7 @@ function findCitizen(value: unknown): CitizenRecord | null {
   if (!record) return null;
 
   for (const key of [
+    "cidadaos",
     "cidadao",
     "citizen",
     "data",
@@ -75,7 +76,11 @@ function findCitizen(value: unknown): CitizenRecord | null {
       if (found) return found;
     }
 
-    if (Array.isArray(nested) && nested.length > 0) {
+    if (Array.isArray(nested)) {
+      if (nested.length === 0) {
+        return null;
+      }
+
       const first = asRecord(nested[0]);
       if (first) return first;
     }
