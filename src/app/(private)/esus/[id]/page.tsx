@@ -672,23 +672,25 @@ export default function EsusCidadaoDetalhesPage() {
       </div>
 
       {/* Conteúdo das Abas */}
-      {activeTab === "pessoais" && <DadosPessoaisTab cidadao={cidadao} />}
-      {activeTab === "saude" && (
-        <SaudeTab cidadao={cidadao} condicoesAtivas={condicoesAtivas} />
-      )}
-      {activeTab === "familia" && (
-        <FamiliaMoradiaTab
-          cidadao={cidadao}
-          familias={familias}
-          vulnerabilidade={vulnerabilidade}
-        />
-      )}
-      {activeTab === "agendamentos" && (
-        <AgendamentosTab agendamentos={agendamentos} />
-      )}
-      {activeTab === "visitas" && (
-        <VisitasTab visitas={visitasDomiciliares} />
-      )}
+      <div className="min-h-[260px]">
+        {activeTab === "pessoais" && <DadosPessoaisTab cidadao={cidadao} />}
+        {activeTab === "saude" && (
+          <SaudeTab cidadao={cidadao} condicoesAtivas={condicoesAtivas} />
+        )}
+        {activeTab === "familia" && (
+          <FamiliaMoradiaTab
+            cidadao={cidadao}
+            familias={familias}
+            vulnerabilidade={vulnerabilidade}
+          />
+        )}
+        {activeTab === "agendamentos" && (
+          <AgendamentosTab agendamentos={agendamentos} />
+        )}
+        {activeTab === "visitas" && (
+          <VisitasTab visitas={visitasDomiciliares} />
+        )}
+      </div>
     </section>
   );
 }
