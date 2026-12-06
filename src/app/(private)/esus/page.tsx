@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import Link from "next/link";
 import { useMutation } from "@tanstack/react-query";
 import {
   AlertCircle,
@@ -15,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authConstants, clearEsusLastSearch } from "@/src/constants/auth.constants";
+import { Rotas } from "@/src/constants/route.constants";
 import { EsusRequests } from "@/src/services/api/esus/esusRequests";
 
 type CitizenRecord = Record<string, unknown>;
@@ -271,6 +273,8 @@ export default function EsusSearchPage() {
     clearEsusLastSearch();
   }
 
+  const citizenId = citizen ? getField(citizen, ["id"]) : null;
+
   const displayFields = citizen
     ? fieldAliases
         .map((field) => ({
@@ -410,9 +414,26 @@ export default function EsusSearchPage() {
               </div>
             </div>
 
-            <Button type="button" variant="outline" size="sm" onClick={handleClear}>
-              Limpar
-            </Button>
+            <div className="flex items-center gap-2">
+              {citizenId && (
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  title="Ver mais informações do cidadão"
+                  className="border-blue-200 text-blue-700 hover:bg-blue-50 hover:text-blue-800 dark:border-blue-900 dark:text-blue-300 dark:hover:bg-blue-950/60"
+                >
+                  <Link href={`${Rotas.Esus}/${encodeURIComponent(citizenId)}`}>
+                    <Search className="mr-1.5" size={15} />
+                    Ver detalhes
+                  </Link>
+                </Button>
+              )}
+
+              <Button type="button" variant="outline" size="sm" onClick={handleClear}>
+                Limpar
+              </Button>
+            </div>
           </div>
 
           {displayFields.length > 0 ? (
