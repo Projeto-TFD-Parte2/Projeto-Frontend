@@ -414,23 +414,22 @@ export default function EsusSearchPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               {citizenId && (
                 <Button
                   asChild
-                  variant="outline"
-                  size="sm"
+                  size="default"
                   title="Ver mais informações do cidadão"
-                  className="border-blue-200 text-blue-700 hover:bg-blue-50 hover:text-blue-800 dark:border-blue-900 dark:text-blue-300 dark:hover:bg-blue-950/60"
+                  className="bg-blue-700 text-white hover:bg-blue-600"
                 >
                   <Link href={`${Rotas.Esus}/${encodeURIComponent(citizenId)}`}>
-                    <Search className="mr-1.5" size={15} />
+                    <Search className="mr-2" size={17} />
                     Ver detalhes
                   </Link>
                 </Button>
               )}
 
-              <Button type="button" variant="outline" size="sm" onClick={handleClear}>
+              <Button type="button" variant="outline" size="default" onClick={handleClear}>
                 Limpar
               </Button>
             </div>

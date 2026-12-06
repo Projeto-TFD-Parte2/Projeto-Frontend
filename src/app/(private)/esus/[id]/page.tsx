@@ -69,25 +69,29 @@ const SITUACAO_AGENDAMENTO_LABELS: Record<
   },
 };
 
-function formatCpf(value?: string | null): string | null {
-  if (!value) return null;
-  const digits = value.replace(/\D/g, "");
+function formatCpf(value?: unknown): string | null {
+  if (typeof value !== "string" && typeof value !== "number") return null;
+  const str = String(value).trim();
+  if (!str) return null;
+  const digits = str.replace(/\D/g, "");
   if (digits.length === 11) {
     return digits.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
   }
-  return value;
+  return str;
 }
 
-function formatCep(value?: string | null): string | null {
-  if (!value) return null;
-  const digits = value.replace(/\D/g, "");
+function formatCep(value?: unknown): string | null {
+  if (typeof value !== "string" && typeof value !== "number") return null;
+  const str = String(value).trim();
+  if (!str) return null;
+  const digits = str.replace(/\D/g, "");
   if (digits.length === 8) {
     return digits.replace(/(\d{5})(\d{3})/, "$1-$2");
   }
-  return value;
+  return str;
 }
 
-function parseDateValue(value?: string | number | null): Date | null {
+function parseDateValue(value?: unknown): Date | null {
   if (value === null || value === undefined || value === "") return null;
 
   if (typeof value === "number") {
@@ -96,7 +100,11 @@ function parseDateValue(value?: string | number | null): Date | null {
     return Number.isNaN(date.getTime()) ? null : date;
   }
 
-  const trimmed = String(value).trim();
+  if (typeof value !== "string") return null;
+
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+
   if (/^\d+$/.test(trimmed)) {
     const num = Number(trimmed);
     const ms = num > 1e12 ? num : num * 1000;
@@ -113,15 +121,23 @@ function parseDateValue(value?: string | number | null): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-function formatDate(value?: string | number | null): string | null {
+function formatDate(value?: unknown): string | null {
   const date = parseDateValue(value);
-  if (!date) return value ? String(value) : null;
+  if (!date) {
+    return typeof value === "string" || typeof value === "number"
+      ? String(value)
+      : null;
+  }
   return date.toLocaleDateString("pt-BR");
 }
 
-function formatDateTime(value?: string | number | null): string | null {
+function formatDateTime(value?: unknown): string | null {
   const date = parseDateValue(value);
-  if (!date) return value ? String(value) : null;
+  if (!date) {
+    return typeof value === "string" || typeof value === "number"
+      ? String(value)
+      : null;
+  }
   return date.toLocaleString("pt-BR", {
     day: "2-digit",
     month: "2-digit",
@@ -131,7 +147,7 @@ function formatDateTime(value?: string | number | null): string | null {
   });
 }
 
-function calculateAge(value?: string | number | null): number | null {
+function calculateAge(value?: unknown): number | null {
   const birthDate = parseDateValue(value);
   if (!birthDate) return null;
   const today = new Date();
@@ -146,8 +162,40 @@ function calculateAge(value?: string | number | null): number | null {
   return age >= 0 ? age : null;
 }
 
-function humanizeEnum(value?: string | null): string | null {
-  if (!value) return null;
+function humanizeEnum(value?: unknown): string | null {
+  if (value === null || value === undefined || value === "") return null;
+
+  if (typeof value === "boolean") {
+    return value ? "Sim" : "Não";
+  }
+
+  if (typeof value === "number") {
+    return String(value);
+  }
+
+  if (Array.isArray(value)) {
+    return formatList(value);
+  }
+
+  if (typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    for (const key of ["descricao", "nome", "label", "valor", "codigo"]) {
+      if (record[key] !== undefined && record[key] !== null) {
+        const extracted = humanizeEnum(record[key]);
+        if (extracted) return extracted;
+      }
+    }
+
+    const fallback = Object.entries(record)
+      .filter(([key]) => key !== "__typename" && key !== "id")
+      .map(([, val]) => humanizeEnum(val))
+      .filter((item): item is string => Boolean(item));
+
+    return fallback.length > 0 ? fallback.join(", ") : null;
+  }
+
+  if (typeof value !== "string") return null;
+
   const normalized = value.trim();
   if (!normalized) return null;
 
@@ -165,13 +213,14 @@ function humanizeEnum(value?: string | null): string | null {
   return formatted.charAt(0).toUpperCase() + formatted.slice(1);
 }
 
-function formatBool(value?: boolean | null): string | null {
+function formatBool(value?: unknown): string | null {
   if (value === null || value === undefined) return null;
-  return value ? "Sim" : "Não";
+  if (typeof value === "boolean") return value ? "Sim" : "Não";
+  return humanizeEnum(value);
 }
 
-function formatList(value?: string[] | string | null): string | null {
-  if (!value) return null;
+function formatList(value?: unknown): string | null {
+  if (value === null || value === undefined || value === "") return null;
   if (Array.isArray(value)) {
     const items = value
       .map((item) => humanizeEnum(item))
@@ -241,16 +290,24 @@ function InfoField({
   value,
 }: {
   label: string;
-  value?: string | number | null;
+  value?: unknown;
 }) {
-  if (value === null || value === undefined || value === "") return null;
+  const displayValue =
+    typeof value === "string" || typeof value === "number"
+      ? value
+      : formatList(value);
+
+  if (displayValue === null || displayValue === undefined || displayValue === "") {
+    return null;
+  }
+
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+      <dt className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">
         {label}
       </dt>
-      <dd className="mt-1 break-words text-sm font-medium text-slate-800 dark:text-slate-100">
-        {value}
+      <dd className="mt-1 break-words text-[15px] font-semibold text-slate-950 dark:text-white">
+        {displayValue}
       </dd>
     </div>
   );
@@ -267,12 +324,12 @@ function SectionCard({
 }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <div className="border-b border-slate-100 px-6 py-4 dark:border-slate-800">
-        <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100">
+      <div className="border-b border-slate-200 bg-slate-50/80 px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+        <h2 className="text-lg font-bold text-slate-900 dark:text-white">
           {title}
         </h2>
         {subtitle && (
-          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
             {subtitle}
           </p>
         )}
@@ -467,93 +524,101 @@ export default function EsusCidadaoDetalhesPage() {
 
       {/* Cabeçalho Resumo do Cidadão */}
       <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+        <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-              <User size={24} />
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+              <User size={28} />
             </div>
 
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100 sm:text-2xl">
+            <div className="flex-1">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-2xl font-bold text-slate-950 dark:text-white sm:text-3xl">
                   {cidadao.nome || "Cidadão sem nome"}
                 </h1>
 
                 {cidadao.dataObito ? (
-                  <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-950/70 dark:text-red-300">
+                  <span className="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-800 dark:bg-red-950/80 dark:text-red-200 sm:text-sm">
                     Óbito ({formatDate(cidadao.dataObito)})
                   </span>
                 ) : (
-                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
+                  <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-200 sm:text-sm">
                     Cadastro ativo
                   </span>
                 )}
 
                 {isBolsaFamilia && (
-                  <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:bg-blue-950/70 dark:text-blue-300">
+                  <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800 dark:bg-blue-950/80 dark:text-blue-200 sm:text-sm">
                     Bolsa Família
                   </span>
                 )}
 
                 {cidadao.tipoSanguineoEnum && (
-                  <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-700 dark:bg-rose-950/70 dark:text-rose-300">
+                  <span className="rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-800 dark:bg-rose-950/80 dark:text-rose-200 sm:text-sm">
                     Sangue: {humanizeEnum(cidadao.tipoSanguineoEnum)}
                   </span>
                 )}
               </div>
 
               {cidadao.nomeSocial && (
-                <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+                <p className="mt-1 text-base font-medium text-slate-600 dark:text-slate-300">
                   Nome social: {cidadao.nomeSocial}
                 </p>
               )}
 
-              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600 dark:text-slate-300">
+              <div className="mt-4 flex flex-wrap gap-2.5">
                 {cidadao.cpf && (
-                  <span>
-                    <strong className="font-medium text-slate-800 dark:text-slate-100">
-                      CPF:
-                    </strong>{" "}
-                    {formatCpf(cidadao.cpf)}
-                  </span>
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm sm:text-base dark:border-slate-700 dark:bg-slate-800/80">
+                    <span className="font-medium text-slate-600 dark:text-slate-300">
+                      CPF:{" "}
+                    </span>
+                    <strong className="font-bold text-slate-950 dark:text-white">
+                      {formatCpf(cidadao.cpf)}
+                    </strong>
+                  </div>
                 )}
                 {cidadao.cns && (
-                  <span>
-                    <strong className="font-medium text-slate-800 dark:text-slate-100">
-                      CNS:
-                    </strong>{" "}
-                    {cidadao.cns}
-                  </span>
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm sm:text-base dark:border-slate-700 dark:bg-slate-800/80">
+                    <span className="font-medium text-slate-600 dark:text-slate-300">
+                      CNS:{" "}
+                    </span>
+                    <strong className="font-bold text-slate-950 dark:text-white">
+                      {cidadao.cns}
+                    </strong>
+                  </div>
                 )}
                 {cidadao.dataNascimento && (
-                  <span>
-                    <strong className="font-medium text-slate-800 dark:text-slate-100">
-                      Nascimento:
-                    </strong>{" "}
-                    {formatDate(cidadao.dataNascimento)}
-                    {age !== null ? ` (${age} anos)` : ""}
-                  </span>
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm sm:text-base dark:border-slate-700 dark:bg-slate-800/80">
+                    <span className="font-medium text-slate-600 dark:text-slate-300">
+                      Nascimento:{" "}
+                    </span>
+                    <strong className="font-bold text-slate-950 dark:text-white">
+                      {formatDate(cidadao.dataNascimento)}
+                      {age !== null ? ` (${age} anos)` : ""}
+                    </strong>
+                  </div>
                 )}
                 {cidadao.sexo && (
-                  <span>
-                    <strong className="font-medium text-slate-800 dark:text-slate-100">
-                      Sexo:
-                    </strong>{" "}
-                    {humanizeEnum(cidadao.sexo)}
-                  </span>
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm sm:text-base dark:border-slate-700 dark:bg-slate-800/80">
+                    <span className="font-medium text-slate-600 dark:text-slate-300">
+                      Sexo:{" "}
+                    </span>
+                    <strong className="font-bold text-slate-950 dark:text-white">
+                      {humanizeEnum(cidadao.sexo)}
+                    </strong>
+                  </div>
                 )}
               </div>
 
-              <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400">
+              <div className="mt-3.5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-slate-700 dark:text-slate-200">
                 {telefonePrincipal && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Phone size={13} />
+                  <span className="inline-flex items-center gap-2">
+                    <Phone size={16} className="text-blue-600 dark:text-blue-400" />
                     {telefonePrincipal}
                   </span>
                 )}
                 {cidadao.cidadaoNucleoFamiliar?.unidadeSaude?.nome && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin size={13} />
+                  <span className="inline-flex items-center gap-2">
+                    <MapPin size={16} className="text-blue-600 dark:text-blue-400" />
                     {cidadao.cidadaoNucleoFamiliar.unidadeSaude.nome}
                     {cidadao.cidadaoNucleoFamiliar.equipe?.nome
                       ? ` • ${cidadao.cidadaoNucleoFamiliar.equipe.nome}`
@@ -564,7 +629,9 @@ export default function EsusCidadaoDetalhesPage() {
             </div>
           </div>
 
-          <div className="text-xs text-slate-400">ID e-SUS: {cidadao.id}</div>
+          <div className="shrink-0 self-start rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            ID e-SUS: {cidadao.id}
+          </div>
         </div>
       </header>
 
@@ -579,20 +646,20 @@ export default function EsusCidadaoDetalhesPage() {
                 key={tab.key}
                 type="button"
                 onClick={() => setActiveTab(tab.key)}
-                className={`inline-flex cursor-pointer items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition-colors ${
+                className={`inline-flex cursor-pointer items-center gap-2 border-b-2 px-4 py-3.5 text-sm font-semibold transition-colors sm:text-[15px] ${
                   isActive
                     ? "border-blue-600 text-blue-700 dark:border-blue-400 dark:text-blue-300"
-                    : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-200"
+                    : "border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-white"
                 }`}
               >
-                <Icon size={16} />
+                <Icon size={18} />
                 {tab.label}
                 {typeof tab.count === "number" && (
                   <span
-                    className={`rounded-full px-2 py-0.5 text-xs ${
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                       isActive
-                        ? "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
-                        : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                        ? "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200"
+                        : "bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-200"
                     }`}
                   >
                     {tab.count}
@@ -1117,55 +1184,85 @@ function FamiliaMoradiaTab({
                   title="Membros da Família"
                   subtitle={`${familia.cidadaosTerritorioBasico.length} integrante(s) vinculado(s)`}
                 >
-                  <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {familia.cidadaosTerritorioBasico.map((membro, idx) => (
-                      <div
-                        key={membro.id ?? idx}
-                        className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
-                      >
-                        <div className="flex items-start gap-3">
-                          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                            <Users size={15} />
-                          </div>
-                          <div>
-                            <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                              {membro.nome}
-                              {membro.id === cidadao.id && (
-                                <span className="ml-2 rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-                                  Atual
-                                </span>
-                              )}
-                            </p>
-                            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                              {[
-                                humanizeEnum(
-                                  membro.cidadaoNucleoFamiliar
-                                    ?.grauParentescoResponsavelFamiliar,
-                                ),
-                                membro.cpf ? `CPF ${formatCpf(membro.cpf)}` : null,
-                                membro.cns ? `CNS ${membro.cns}` : null,
-                                membro.dataNascimento
-                                  ? `Nasc. ${formatDate(membro.dataNascimento)}`
-                                  : null,
-                              ]
-                                .filter(Boolean)
-                                .join(" • ")}
-                            </p>
-                          </div>
-                        </div>
+                  <div className="flex flex-col gap-3">
+                    {familia.cidadaosTerritorioBasico.map((membro, idx) => {
+                      const parentesco = humanizeEnum(
+                        membro.cidadaoNucleoFamiliar
+                          ?.grauParentescoResponsavelFamiliar,
+                      );
 
-                        {membro.id && membro.id !== cidadao.id && (
-                          <Button asChild variant="outline" size="sm">
-                            <Link
-                              href={`${Rotas.Esus}/${encodeURIComponent(membro.id)}`}
+                      return (
+                        <div
+                          key={membro.id ?? idx}
+                          className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-800/50"
+                        >
+                          <div className="flex items-start gap-3.5">
+                            <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+                              <Users size={20} />
+                            </div>
+                            <div>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <p className="text-base font-bold text-slate-950 dark:text-white">
+                                  {membro.nome}
+                                </p>
+                                {membro.id === cidadao.id && (
+                                  <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-800 dark:bg-blue-950 dark:text-blue-200">
+                                    Atual
+                                  </span>
+                                )}
+                                {parentesco && (
+                                  <span className="rounded-full bg-slate-200/90 px-2.5 py-0.5 text-xs font-semibold text-slate-800 dark:bg-slate-700 dark:text-slate-100">
+                                    {parentesco}
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-700 dark:text-slate-200">
+                                {membro.cpf && (
+                                  <span>
+                                    <strong className="font-semibold text-slate-900 dark:text-white">
+                                      CPF:
+                                    </strong>{" "}
+                                    {formatCpf(membro.cpf)}
+                                  </span>
+                                )}
+                                {membro.cns && (
+                                  <span>
+                                    <strong className="font-semibold text-slate-900 dark:text-white">
+                                      CNS:
+                                    </strong>{" "}
+                                    {membro.cns}
+                                  </span>
+                                )}
+                                {membro.dataNascimento && (
+                                  <span>
+                                    <strong className="font-semibold text-slate-900 dark:text-white">
+                                      Nascimento:
+                                    </strong>{" "}
+                                    {formatDate(membro.dataNascimento)}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          {membro.id && membro.id !== cidadao.id && (
+                            <Button
+                              asChild
+                              size="default"
+                              className="bg-blue-700 text-white hover:bg-blue-600"
                             >
-                              <Search className="mr-1.5" size={14} />
-                              Ver detalhes
-                            </Link>
-                          </Button>
-                        )}
-                      </div>
-                    ))}
+                              <Link
+                                href={`${Rotas.Esus}/${encodeURIComponent(membro.id)}`}
+                              >
+                                <Search className="mr-2" size={17} />
+                                Ver detalhes
+                              </Link>
+                            </Button>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </SectionCard>
               )}
@@ -1266,7 +1363,9 @@ function AgendamentosTab({
 }: {
   agendamentos: EsusAgendamento[];
 }) {
-  if (!agendamentos || agendamentos.length === 0) {
+  const lista = Array.isArray(agendamentos) ? agendamentos : [];
+
+  if (lista.length === 0) {
     return (
       <EmptyTabState message="Nenhum agendamento encontrado no e-SUS para este cidadão." />
     );
@@ -1274,7 +1373,7 @@ function AgendamentosTab({
 
   return (
     <div className="flex flex-col gap-4">
-      {agendamentos.map((ag, idx) => {
+      {lista.map((ag, idx) => {
         const situacaoStyle = ag.situacao
           ? SITUACAO_AGENDAMENTO_LABELS[ag.situacao]
           : undefined;
@@ -1356,7 +1455,9 @@ function AgendamentosTab({
 }
 
 function VisitasTab({ visitas }: { visitas: EsusVisitaDomiciliar[] }) {
-  if (!visitas || visitas.length === 0) {
+  const lista = Array.isArray(visitas) ? visitas : [];
+
+  if (lista.length === 0) {
     return (
       <EmptyTabState message="Nenhuma visita domiciliar realizada encontrada para o imóvel deste cidadão." />
     );
@@ -1364,27 +1465,27 @@ function VisitasTab({ visitas }: { visitas: EsusVisitaDomiciliar[] }) {
 
   return (
     <div className="flex flex-col gap-4">
-      {visitas.map((visita, idx) => (
+      {lista.map((visita, idx) => (
         <div
-          key={visita.id ?? idx}
+          key={visita?.id ?? idx}
           className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
               <ClipboardList size={16} className="text-emerald-600" />
               <span>
-                {formatDate(visita.dataVisita) ?? "Data não informada"}
+                {formatDate(visita?.dataVisita) ?? "Data não informada"}
               </span>
-              {visita.turno?.descricao && (
+              {humanizeEnum(visita?.turno?.descricao) && (
                 <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
-                  • Turno: {visita.turno.descricao}
+                  • Turno: {humanizeEnum(visita?.turno?.descricao)}
                 </span>
               )}
             </div>
 
-            {visita.tipoVisita && (
+            {humanizeEnum(visita?.tipoVisita) && (
               <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                {humanizeEnum(visita.tipoVisita)}
+                {humanizeEnum(visita?.tipoVisita)}
               </span>
             )}
           </div>
@@ -1392,29 +1493,29 @@ function VisitasTab({ visitas }: { visitas: EsusVisitaDomiciliar[] }) {
           <dl className="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
             <InfoField
               label="Profissional"
-              value={visita.dimensaoProfissional?.nome}
+              value={visita?.dimensaoProfissional?.nome}
             />
-            <InfoField label="CBO" value={visita.dimensaoCbo?.nome} />
-            <InfoField label="Equipe" value={visita.dimensaoEquipe?.nome} />
+            <InfoField label="CBO" value={visita?.dimensaoCbo?.nome} />
+            <InfoField label="Equipe" value={visita?.dimensaoEquipe?.nome} />
             <InfoField
               label="Motivo da visita"
-              value={formatList(visita.motivoVisita)}
+              value={formatList(visita?.motivoVisita)}
             />
             <InfoField
               label="Busca ativa"
-              value={formatList(visita.buscaAtiva)}
+              value={formatList(visita?.buscaAtiva)}
             />
             <InfoField
               label="Acompanhamento"
-              value={formatList(visita.acompanhamento)}
+              value={formatList(visita?.acompanhamento)}
             />
             <InfoField
               label="Controle ambiental"
-              value={formatList(visita.controleAmbiental)}
+              value={formatList(visita?.controleAmbiental)}
             />
-            {visita.anotacoes && (
+            {formatList(visita?.anotacoes) && (
               <div className="sm:col-span-2 lg:col-span-3">
-                <InfoField label="Anotações" value={visita.anotacoes} />
+                <InfoField label="Anotações" value={visita?.anotacoes} />
               </div>
             )}
           </dl>
