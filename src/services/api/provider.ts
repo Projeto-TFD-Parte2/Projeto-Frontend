@@ -1,4 +1,4 @@
-import { authConstants } from "@/src/constants/auth.constants";
+import { authConstants, clearEsusLastSearch } from "@/src/constants/auth.constants";
 import axios, { AxiosError, AxiosResponse, HttpStatusCode } from "axios";
 import { getCookie, deleteCookie } from "cookies-next/client";
 
@@ -15,6 +15,7 @@ provider.interceptors.request.use((config) => {
 
   if (!token) {
     deleteCookie(authConstants.NAME_TOKEN_IN_STORAGE);
+    clearEsusLastSearch();
 
     if (typeof window !== "undefined") {
       window.location.replace("/login");
@@ -35,6 +36,7 @@ provider.interceptors.response.use(
     if (status === HttpStatusCode.Unauthorized) {
       if (typeof window !== "undefined") {
         deleteCookie(authConstants.NAME_TOKEN_IN_STORAGE);
+        clearEsusLastSearch();
 
         window.location.replace("/login");
       }

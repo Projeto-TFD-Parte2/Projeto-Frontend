@@ -17,7 +17,7 @@ import { deleteCookie } from "cookies-next/client";
 import { Rotas } from "@/src/constants/route.constants";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/src/constants/query-keys.constants";
-import { authConstants } from "@/src/constants/auth.constants";
+import { authConstants, clearEsusLastSearch } from "@/src/constants/auth.constants";
 
 export default function ProfileSettings() {
   const { user } = useAuth();
@@ -27,6 +27,7 @@ export default function ProfileSettings() {
 
   const handleLogout = () => {
     deleteCookie(authConstants.NAME_TOKEN_IN_STORAGE);
+    clearEsusLastSearch();
     setIsConfirmingLogout(false);
     queryClient.removeQueries({ queryKey: queryKeys.USER_LOGADO });
 

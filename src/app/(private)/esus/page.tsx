@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import {
@@ -14,6 +14,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { authConstants, clearEsusLastSearch } from "@/src/constants/auth.constants";
 import { EsusRequests } from "@/src/services/api/esus/esusRequests";
 
 type CitizenRecord = Record<string, unknown>;
@@ -135,6 +136,19 @@ function getField(record: CitizenRecord, keys: string[]): string | null {
   return null;
 }
 
+function formatarDocumentoInput(value: string): string {
+  const digits = value.replace(/\D/g, "").slice(0, 15);
+
+  if (digits.length <= 11) {
+    return digits
+      .replace(/(\d{3})(\d)/, "$1.$2")
+      .replace(/(\d{3})(\d)/, "$1.$2")
+      .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+  }
+
+  return digits;
+}
+
 function getErrorMessage(error: unknown): string {
   if (error && typeof error === "object" && "response" in error) {
     const response = (
@@ -169,22 +183,64 @@ export default function EsusSearchPage() {
   const [notFound, setNotFound] = useState(false);
   const [validationError, setValidationError] = useState("");
 
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(authConstants.ESUS_LAST_SEARCH_STORAGE_KEY);
+      if (!raw) return;
+
+      const parsed = JSON.parse(raw) as {
+        documento?: unknown;
+        citizen?: unknown;
+      };
+
+      if (typeof parsed.documento === "string") {
+        setDocumento(formatarDocumentoInput(parsed.documento));
+      }
+
+      const savedCitizen = asRecord(parsed.citizen);
+      if (savedCitizen && Object.keys(savedCitizen).length > 0) {
+        setCitizen(savedCitizen);
+        setNotFound(false);
+      }
+    } catch {
+      clearEsusLastSearch();
+    }
+  }, []);
+
   const searchMutation = useMutation({
-    mutationFn: (value: string) =>
-      EsusRequests.buscarPorDocumento(value),
+    mutationFn: ({ digits }: { documento: string; digits: string }) =>
+      EsusRequests.buscarPorDocumento(digits),
 
     retry: false,
 
-    onSuccess: (response) => {
+    onSuccess: (response, variables) => {
       const result = findCitizen(response);
+      const found = Boolean(result && Object.keys(result).length > 0);
 
-      setCitizen(result);
-      setNotFound(!result || Object.keys(result).length === 0);
+      setCitizen(found ? result : null);
+      setNotFound(!found);
+
+      if (found && result) {
+        try {
+          sessionStorage.setItem(
+            authConstants.ESUS_LAST_SEARCH_STORAGE_KEY,
+            JSON.stringify({
+              documento: variables.documento,
+              citizen: result,
+            }),
+          );
+        } catch {
+          // Ignora indisponibilidade de storage no navegador
+        }
+      } else {
+        clearEsusLastSearch();
+      }
     },
 
     onError: () => {
       setCitizen(null);
       setNotFound(false);
+      clearEsusLastSearch();
     },
   });
 
@@ -204,7 +260,15 @@ export default function EsusSearchPage() {
     setCitizen(null);
     setNotFound(false);
 
-    searchMutation.mutate(digits);
+    searchMutation.mutate({ documento, digits });
+  }
+
+  function handleClear() {
+    setDocumento("");
+    setCitizen(null);
+    setNotFound(false);
+    setValidationError("");
+    clearEsusLastSearch();
   }
 
   const displayFields = citizen
@@ -252,8 +316,10 @@ export default function EsusSearchPage() {
             <Input
               id="documento-esus"
               value={documento}
-              onChange={(event) => setDocumento(event.target.value)}
-              placeholder="Digite somente números ou cole o documento"
+              onChange={(event) =>
+                setDocumento(formatarDocumentoInput(event.target.value))
+              }
+              placeholder="000.000.000-00 ou Cartão SUS (15 dígitos)"
               inputMode="numeric"
               autoComplete="off"
               maxLength={18}
@@ -326,21 +392,27 @@ export default function EsusSearchPage() {
 
       {citizen && !notFound && (
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center gap-3 border-b border-slate-100 px-6 py-5 dark:border-slate-800">
-            <CheckCircle2
-              className="text-emerald-600 dark:text-emerald-400"
-              size={22}
-            />
+          <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-6 py-5 dark:border-slate-800">
+            <div className="flex items-center gap-3">
+              <CheckCircle2
+                className="text-emerald-600 dark:text-emerald-400"
+                size={22}
+              />
 
-            <div>
-              <h2 className="font-semibold text-slate-800 dark:text-slate-100">
-                Cidadão localizado
-              </h2>
+              <div>
+                <h2 className="font-semibold text-slate-800 dark:text-slate-100">
+                  Cidadão localizado
+                </h2>
 
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                Dados retornados pelo e-SUS PEC
-              </p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">
+                  Dados retornados pelo e-SUS PEC
+                </p>
+              </div>
             </div>
+
+            <Button type="button" variant="outline" size="sm" onClick={handleClear}>
+              Limpar
+            </Button>
           </div>
 
           {displayFields.length > 0 ? (
