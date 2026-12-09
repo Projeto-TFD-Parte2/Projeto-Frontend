@@ -1,6 +1,7 @@
 import { authConstants, clearEsusLastSearch } from "@/src/constants/auth.constants";
 import axios, { AxiosError, AxiosResponse, HttpStatusCode } from "axios";
 import { getCookie, deleteCookie } from "cookies-next/client";
+import { attachColdStartInterceptors } from "./coldStartMonitor";
 
 export const provider = axios.create({
   baseURL: authConstants.BASE_URL,
@@ -9,6 +10,9 @@ export const provider = axios.create({
 export const providerPubic = axios.create({
   baseURL: authConstants.BASE_URL,
 });
+
+attachColdStartInterceptors(provider);
+attachColdStartInterceptors(providerPubic);
 
 provider.interceptors.request.use((config) => {
   const token = getCookie(authConstants.NAME_TOKEN_IN_STORAGE)?.toString();
