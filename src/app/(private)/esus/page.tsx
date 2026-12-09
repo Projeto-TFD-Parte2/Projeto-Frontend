@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authConstants, clearEsusLastSearch } from "@/src/constants/auth.constants";
 import { Rotas } from "@/src/constants/route.constants";
+import { EsusDocumentoTamanho } from "@/src/enums";
 import { EsusRequests } from "@/src/services/api/esus/esusRequests";
 
 type CitizenRecord = Record<string, unknown>;
@@ -139,9 +140,9 @@ function getField(record: CitizenRecord, keys: string[]): string | null {
 }
 
 function formatarDocumentoInput(value: string): string {
-  const digits = value.replace(/\D/g, "").slice(0, 15);
+  const digits = value.replace(/\D/g, "").slice(0, EsusDocumentoTamanho.CNS);
 
-  if (digits.length <= 11) {
+  if (digits.length <= EsusDocumentoTamanho.CPF) {
     return digits
       .replace(/(\d{3})(\d)/, "$1.$2")
       .replace(/(\d{3})(\d)/, "$1.$2")
@@ -251,7 +252,10 @@ export default function EsusSearchPage() {
 
     const digits = documento.replace(/\D/g, "");
 
-    if (digits.length !== 11 && digits.length !== 15) {
+    if (
+      digits.length !== EsusDocumentoTamanho.CPF &&
+      digits.length !== EsusDocumentoTamanho.CNS
+    ) {
       setValidationError(
         "Informe um CPF com 11 dígitos ou um Cartão SUS (CNS) com 15 dígitos.",
       );
@@ -326,7 +330,7 @@ export default function EsusSearchPage() {
               placeholder="000.000.000-00 ou Cartão SUS (15 dígitos)"
               inputMode="numeric"
               autoComplete="off"
-              maxLength={18}
+              maxLength={EsusDocumentoTamanho.INPUT_MAX_LENGTH}
               aria-invalid={Boolean(validationError)}
             />
 

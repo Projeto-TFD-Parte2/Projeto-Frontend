@@ -24,6 +24,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { Rotas } from "@/src/constants/route.constants";
 import {
+  ESUS_SITUACAO_AGENDAMENTO_CONFIG,
+  ESUS_TIMESTAMP_CONFIG,
+  EsusDetalhesTab,
+  EsusDocumentoTamanho,
+  EsusNacionalidade,
+  EsusSexo,
+  EsusSituacaoAgendamento,
+} from "@/src/enums";
+import {
   EsusAgendamento,
   EsusCidadaoVisualizacao,
   EsusFamilia,
@@ -32,49 +41,12 @@ import {
   EsusVulnerabilidade,
 } from "@/src/services/api/esus/esusRequests";
 
-type TabKey = "pessoais" | "saude" | "familia" | "agendamentos" | "visitas";
-
-const SITUACAO_AGENDAMENTO_LABELS: Record<
-  string,
-  { label: string; className: string }
-> = {
-  AGENDADO: {
-    label: "Agendado",
-    className:
-      "bg-blue-100 text-blue-800 dark:bg-blue-950/70 dark:text-blue-300",
-  },
-  ATENDIMENTO_REALIZADO: {
-    label: "Atendimento realizado",
-    className:
-      "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300",
-  },
-  CIDADAO_PRESENTE_NA_UNIDADE: {
-    label: "Presente na unidade",
-    className:
-      "bg-cyan-100 text-cyan-800 dark:bg-cyan-950/70 dark:text-cyan-300",
-  },
-  CANCELADO: {
-    label: "Cancelado",
-    className: "bg-red-100 text-red-800 dark:bg-red-950/70 dark:text-red-300",
-  },
-  NAO_COMPARECEU: {
-    label: "Não compareceu",
-    className:
-      "bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300",
-  },
-  NAO_AGUARDOU: {
-    label: "Não aguardou",
-    className:
-      "bg-orange-100 text-orange-800 dark:bg-orange-950/70 dark:text-orange-300",
-  },
-};
-
 function formatCpf(value?: unknown): string | null {
   if (typeof value !== "string" && typeof value !== "number") return null;
   const str = String(value).trim();
   if (!str) return null;
   const digits = str.replace(/\D/g, "");
-  if (digits.length === 11) {
+  if (digits.length === EsusDocumentoTamanho.CPF) {
     return digits.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
   }
   return str;
@@ -85,7 +57,7 @@ function formatCep(value?: unknown): string | null {
   const str = String(value).trim();
   if (!str) return null;
   const digits = str.replace(/\D/g, "");
-  if (digits.length === 8) {
+  if (digits.length === EsusDocumentoTamanho.CEP) {
     return digits.replace(/(\d{5})(\d{3})/, "$1-$2");
   }
   return str;
@@ -95,7 +67,10 @@ function parseDateValue(value?: unknown): Date | null {
   if (value === null || value === undefined || value === "") return null;
 
   if (typeof value === "number") {
-    const ms = value > 1e12 ? value : value * 1000;
+    const ms =
+      value > ESUS_TIMESTAMP_CONFIG.MS_THRESHOLD
+        ? value
+        : value * ESUS_TIMESTAMP_CONFIG.MS_PER_SECOND;
     const date = new Date(ms);
     return Number.isNaN(date.getTime()) ? null : date;
   }
@@ -107,7 +82,10 @@ function parseDateValue(value?: unknown): Date | null {
 
   if (/^\d+$/.test(trimmed)) {
     const num = Number(trimmed);
-    const ms = num > 1e12 ? num : num * 1000;
+    const ms =
+      num > ESUS_TIMESTAMP_CONFIG.MS_THRESHOLD
+        ? num
+        : num * ESUS_TIMESTAMP_CONFIG.MS_PER_SECOND;
     const date = new Date(ms);
     return Number.isNaN(date.getTime()) ? null : date;
   }
@@ -199,11 +177,15 @@ function humanizeEnum(value?: unknown): string | null {
   const normalized = value.trim();
   if (!normalized) return null;
 
-  if (normalized === "MASCULINO" || normalized === "M") return "Masculino";
-  if (normalized === "FEMININO" || normalized === "F") return "Feminino";
-  if (normalized === "BRASILEIRA") return "Brasileira";
-  if (normalized === "NATURALIZADO") return "Naturalizado";
-  if (normalized === "ESTRANGEIRO") return "Estrangeiro";
+  if (normalized === EsusSexo.MASCULINO || normalized === EsusSexo.M) {
+    return "Masculino";
+  }
+  if (normalized === EsusSexo.FEMININO || normalized === EsusSexo.F) {
+    return "Feminino";
+  }
+  if (normalized === EsusNacionalidade.BRASILEIRA) return "Brasileira";
+  if (normalized === EsusNacionalidade.NATURALIZADO) return "Naturalizado";
+  if (normalized === EsusNacionalidade.ESTRANGEIRO) return "Estrangeiro";
 
   if (!normalized.includes("_") && normalized !== normalized.toUpperCase()) {
     return normalized;
@@ -350,7 +332,9 @@ function EmptyTabState({ message }: { message: string }) {
 export default function EsusCidadaoDetalhesPage() {
   const params = useParams<{ id: string }>();
   const cidadaoId = typeof params?.id === "string" ? params.id : "";
-  const [activeTab, setActiveTab] = useState<TabKey>("pessoais");
+  const [activeTab, setActiveTab] = useState<EsusDetalhesTab>(
+    EsusDetalhesTab.PESSOAIS,
+  );
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ["esus-cidadao-detalhes", cidadaoId],
@@ -465,32 +449,32 @@ export default function EsusCidadaoDetalhesPage() {
   ].filter((item): item is string => Boolean(item));
 
   const tabs: Array<{
-    key: TabKey;
+    key: EsusDetalhesTab;
     label: string;
     icon: typeof User;
     count?: number;
   }> = [
-    { key: "pessoais", label: "Dados Pessoais", icon: User },
+    { key: EsusDetalhesTab.PESSOAIS, label: "Dados Pessoais", icon: User },
     {
-      key: "saude",
+      key: EsusDetalhesTab.SAUDE,
       label: "Saúde",
       icon: HeartPulse,
       count: condicoesAtivas.length || undefined,
     },
     {
-      key: "familia",
+      key: EsusDetalhesTab.FAMILIA,
       label: "Família e Moradia",
       icon: Home,
       count: familias.length || undefined,
     },
     {
-      key: "agendamentos",
+      key: EsusDetalhesTab.AGENDAMENTOS,
       label: "Agendamentos",
       icon: Calendar,
       count: agendamentos.length,
     },
     {
-      key: "visitas",
+      key: EsusDetalhesTab.VISITAS,
       label: "Visitas Domiciliares",
       icon: ClipboardList,
       count: visitasDomiciliares.length,
@@ -673,21 +657,23 @@ export default function EsusCidadaoDetalhesPage() {
 
       {/* Conteúdo das Abas */}
       <div className="min-h-[260px]">
-        {activeTab === "pessoais" && <DadosPessoaisTab cidadao={cidadao} />}
-        {activeTab === "saude" && (
+        {activeTab === EsusDetalhesTab.PESSOAIS && (
+          <DadosPessoaisTab cidadao={cidadao} />
+        )}
+        {activeTab === EsusDetalhesTab.SAUDE && (
           <SaudeTab cidadao={cidadao} condicoesAtivas={condicoesAtivas} />
         )}
-        {activeTab === "familia" && (
+        {activeTab === EsusDetalhesTab.FAMILIA && (
           <FamiliaMoradiaTab
             cidadao={cidadao}
             familias={familias}
             vulnerabilidade={vulnerabilidade}
           />
         )}
-        {activeTab === "agendamentos" && (
+        {activeTab === EsusDetalhesTab.AGENDAMENTOS && (
           <AgendamentosTab agendamentos={agendamentos} />
         )}
-        {activeTab === "visitas" && (
+        {activeTab === EsusDetalhesTab.VISITAS && (
           <VisitasTab visitas={visitasDomiciliares} />
         )}
       </div>
@@ -1377,7 +1363,9 @@ function AgendamentosTab({
     <div className="flex flex-col gap-4">
       {lista.map((ag, idx) => {
         const situacaoStyle = ag.situacao
-          ? SITUACAO_AGENDAMENTO_LABELS[ag.situacao]
+          ? ESUS_SITUACAO_AGENDAMENTO_CONFIG[
+              ag.situacao as EsusSituacaoAgendamento
+            ]
           : undefined;
 
         return (
