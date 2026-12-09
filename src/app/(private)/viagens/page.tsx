@@ -56,9 +56,16 @@ export default function ViagensPage() {
   );
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex justify-between">
-        <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Viagens Cadastradas</h1>
+    <div className="flex flex-col gap-7">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-[26px] font-bold tracking-tight text-slate-950 dark:text-white">
+            Viagens Cadastradas
+          </h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            Acompanhe trajetos, horários, veículos, motoristas e passageiros vinculados
+          </p>
+        </div>
       </div>
 
       {isError ? (

@@ -5,20 +5,31 @@ import useLogin from "./useLogin";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import InputPassword from "@/src/components/ui/InputPassword";
+import { Bus, LoaderCircle } from "lucide-react";
 
 export default function Login() {
   const { form, onSubmit, loginMutation } = useLogin();
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-slate-100 dark:bg-slate-950 transition-colors">
       <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-lg">
-          <div className="bg-transparent md:bg-secondary rounded-sm p-8 md:p-10 shadow-0 md:shadow-md border border-gray">
-            <h1 className="text-3xl font-bold text-slate-800 text-center mb-8">Login</h1>
+        <div className="w-full max-w-md">
+          <div className="bg-card rounded-2xl p-8 sm:p-10 shadow-lg border border-border">
+            <div className="flex flex-col items-center text-center mb-8">
+              <div className="flex size-14 items-center justify-center rounded-2xl bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300 mb-4">
+                <Bus size={28} />
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-white">
+                TFD Admin
+              </h1>
+              <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
+                Entre com suas credenciais para acessar o painel
+              </p>
+            </div>
 
             <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)}>
               <Field>
-                <FieldLabel>
+                <FieldLabel className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                   E-mail <span className="text-destructive">*</span>
                 </FieldLabel>
 
@@ -26,32 +37,40 @@ export default function Login() {
                   required
                   type="email"
                   autoComplete="email"
-                  className="bg-background py-5 px-2"
+                  className="h-11 px-3.5 text-sm"
                   placeholder="seu@email.com"
                   {...form.register("email")}
                 />
               </Field>
 
               <Field>
-                <FieldLabel>
+                <FieldLabel className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                   Senha <span className="text-destructive">*</span>
                 </FieldLabel>
 
                 <InputPassword
                   required
                   autoComplete="current-password"
-                  className="bg-background py-5 px-2"
-                  placeholder="digite sua senha"
+                  className="h-11 px-3.5 text-sm"
+                  placeholder="Digite sua senha"
                   {...form.register("password")}
                 />
               </Field>
 
               <Button
                 type="submit"
-                className="w-full rounded-md bg-blue-700 px-2 py-5 font-medium text-white transition hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                size="lg"
+                className="w-full h-11 rounded-xl bg-blue-700 text-white font-semibold hover:bg-blue-600 cursor-pointer"
                 disabled={loginMutation.isPending}
               >
-                {loginMutation.isPending ? "Entrando" : "Entrar"}
+                {loginMutation.isPending ? (
+                  <>
+                    <LoaderCircle className="mr-2 size-4 animate-spin" />
+                    Entrando...
+                  </>
+                ) : (
+                  "Entrar"
+                )}
               </Button>
             </form>
           </div>

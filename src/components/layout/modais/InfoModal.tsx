@@ -30,10 +30,10 @@ export default function InfoModal({
 
   return (
     <ModalCustom open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={`${dialogSize[size]} ${className}`}>
-        <DialogHeader className="mb-2">
-          <DialogTitle className={`text-${size} font-heading`}>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+      <DialogContent className={`${dialogSize[size]} ${className ?? ""}`.trim()}>
+        <DialogHeader className="mb-3">
+          <DialogTitle className="text-xl font-bold font-heading text-foreground">{title}</DialogTitle>
+          {description ? <DialogDescription className="text-sm">{description}</DialogDescription> : null}
         </DialogHeader>
 
         {children}

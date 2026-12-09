@@ -47,14 +47,21 @@ export default function PassageirosPage() {
 
   return (
     <FormProvider {...form}>
-      <div className="flex flex-col gap-8">
-        <div className="flex justify-between">
-          <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Passageiros Cadastrados</h1>
+      <div className="flex flex-col gap-7">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-[26px] font-bold tracking-tight text-slate-950 dark:text-white">
+              Passageiros Cadastrados
+            </h1>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              Consulte e mantenha o cadastro de pacientes e acompanhantes
+            </p>
+          </div>
 
           <Button
-            className="bg-blue-700 hover:bg-blue-600 cursor-pointer p-3"
+            className="bg-blue-700 hover:bg-blue-600 text-white cursor-pointer"
             title="Adicionar novo passageiro"
-            size={"lg"}
+            size="lg"
             onClick={handleOpenAdd}
           >
             <Plus size={18} /> Novo Passageiro

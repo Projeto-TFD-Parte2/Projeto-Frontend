@@ -28,20 +28,20 @@ export default function ThemeSettings() {
   };
 
   return (
-    <div className="bg-slate-800/40 border border-slate-700/60 rounded-xl p-3 transition-colors">
+    <div className="bg-white/6 border border-white/10 rounded-xl p-3 transition-colors">
       {/* Switch Rápido: Modo Noturno */}
       <div className="flex items-center justify-between gap-2 mb-2.5">
         <div className="flex items-center gap-2">
           {isDark ? (
-            <div className="flex size-6 items-center justify-center rounded-md bg-blue-500/20 text-blue-400">
+            <div className="flex size-6 items-center justify-center rounded-md bg-blue-500/25 text-blue-300">
               <Moon size={14} className="transition-transform duration-200" />
             </div>
           ) : (
-            <div className="flex size-6 items-center justify-center rounded-md bg-amber-500/20 text-amber-400">
+            <div className="flex size-6 items-center justify-center rounded-md bg-amber-500/25 text-amber-300">
               <Sun size={14} className="transition-transform duration-200" />
             </div>
           )}
-          <span className="text-xs font-medium text-slate-200">Modo Noturno</span>
+          <span className="text-xs font-semibold text-slate-100">Modo Noturno</span>
         </div>
 
         {/* Switch Slider */}
@@ -64,15 +64,15 @@ export default function ThemeSettings() {
       </div>
 
       {/* Seletor Segmentado: Claro / Escuro / Sistema */}
-      <div className="grid grid-cols-3 gap-1 p-0.5 bg-slate-900/60 rounded-lg border border-slate-800 text-[11px]">
+      <div className="grid grid-cols-3 gap-1 p-1 bg-slate-950/50 rounded-lg border border-white/10 text-xs">
         <button
           type="button"
           onClick={() => setTheme("light")}
           title="Tema Claro"
-          className={`flex items-center justify-center gap-1 py-1.5 px-2 rounded-md transition-all cursor-pointer ${
+          className={`flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-md transition-all cursor-pointer ${
             theme === "light"
               ? "bg-blue-600 text-white font-semibold shadow-xs"
-              : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
+              : "text-slate-300 hover:text-white hover:bg-white/10"
           }`}
         >
           <Sun size={12} />
@@ -83,10 +83,10 @@ export default function ThemeSettings() {
           type="button"
           onClick={() => setTheme("dark")}
           title="Tema Escuro"
-          className={`flex items-center justify-center gap-1 py-1.5 px-2 rounded-md transition-all cursor-pointer ${
+          className={`flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-md transition-all cursor-pointer ${
             theme === "dark"
               ? "bg-blue-600 text-white font-semibold shadow-xs"
-              : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
+              : "text-slate-300 hover:text-white hover:bg-white/10"
           }`}
         >
           <Moon size={12} />
@@ -97,10 +97,10 @@ export default function ThemeSettings() {
           type="button"
           onClick={() => setTheme("system")}
           title="Seguir sistema operacional"
-          className={`flex items-center justify-center gap-1 py-1.5 px-2 rounded-md transition-all cursor-pointer ${
+          className={`flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-md transition-all cursor-pointer ${
             theme === "system"
               ? "bg-blue-600 text-white font-semibold shadow-xs"
-              : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
+              : "text-slate-300 hover:text-white hover:bg-white/10"
           }`}
         >
           <Monitor size={12} />

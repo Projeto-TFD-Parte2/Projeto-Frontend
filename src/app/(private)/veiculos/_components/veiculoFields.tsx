@@ -23,7 +23,7 @@ export default function VeiculoFields() {
 
         <Input
           required
-          className="bg-muted/40 py-5 px-2"
+          className="bg-muted/40 h-10"
           placeholder="Preencha aqui"
           {...register("nome")}
           aria-invalid={!!errors.nome}
@@ -39,7 +39,7 @@ export default function VeiculoFields() {
 
         <Input
           required
-          className="bg-muted/40 py-5 px-2 uppercase placeholder:normal-case"
+          className="bg-muted/40 h-10 uppercase placeholder:normal-case"
           placeholder="Preencha aqui"
           {...register("placa", {
             setValueAs: (value) => value?.toUpperCase(),
@@ -55,7 +55,7 @@ export default function VeiculoFields() {
         <FieldLabel>Número do Renavam</FieldLabel>
 
         <Input
-          className="bg-muted/40 py-5 px-2"
+          className="bg-muted/40 h-10"
           placeholder="Preencha aqui"
           {...register("renavam")}
           aria-invalid={!!errors.renavam}
@@ -72,7 +72,7 @@ export default function VeiculoFields() {
 
         <Input
           required
-          className="bg-muted/40 py-5 px-2 flex items-center"
+          className="bg-muted/40 h-10"
           placeholder="Preencha o ano"
           type="number"
           inputMode="numeric"
@@ -94,7 +94,7 @@ export default function VeiculoFields() {
             </FieldLabel>
 
             <Select value={field.value ?? ""} onValueChange={field.onChange}>
-              <SelectTrigger className="w-full bg-muted/40 py-5" aria-invalid={fieldState.invalid}>
+              <SelectTrigger className="w-full bg-muted/40 h-10" aria-invalid={fieldState.invalid}>
                 <SelectValue placeholder="Selecione o tipo" />
               </SelectTrigger>
 

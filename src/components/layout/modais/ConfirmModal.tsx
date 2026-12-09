@@ -30,26 +30,28 @@ export default function ConfirmModal({
   return (
     <ModalCustom open={open} onOpenChange={onOpenChange}>
       <DialogContent className="lg:max-w-lg">
-        <DialogHeader className="flex flex-col gap-3">
-          <DialogTitle className="text-lg">{title}</DialogTitle>
-          <DialogDescription className="text-md">{description}</DialogDescription>
+        <DialogHeader className="flex flex-col gap-2">
+          <DialogTitle className="text-lg font-bold">{title}</DialogTitle>
+          <DialogDescription className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            {description}
+          </DialogDescription>
         </DialogHeader>
 
-        <DialogFooter>
+        <DialogFooter className="mt-2">
           <DialogClose asChild>
             <Button className="cursor-pointer" title="Cancelar e sair" variant="outline">
               Cancelar
             </Button>
           </DialogClose>
           <Button
-            className="cursor-pointer"
+            className="cursor-pointer bg-red-600 text-white hover:bg-red-700"
             title="Confirmação"
             type="submit"
-            variant={"destructive"}
+            variant="destructive"
             disabled={loading}
             onClick={onClick}
           >
-            {loading ? "Confirmando.." : "Confirmar"}
+            {loading ? "Confirmando..." : "Confirmar"}
           </Button>
         </DialogFooter>
       </DialogContent>

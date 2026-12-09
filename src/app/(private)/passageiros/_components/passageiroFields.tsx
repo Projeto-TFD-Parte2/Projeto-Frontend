@@ -22,7 +22,7 @@ export default function PassageiroFields() {
           <Input
             required
             autoComplete="name"
-            className="bg-muted/40 py-5 px-2"
+            className="bg-muted/40 h-10"
             placeholder="Preencha aqui"
             {...register("nome")}
           />
@@ -33,7 +33,7 @@ export default function PassageiroFields() {
         <Field>
           <FieldLabel>CPF</FieldLabel>
 
-          <Input maxLength={11} className="bg-muted/40 py-5 px-2" placeholder="Preencha aqui" {...register("cpf")} />
+          <Input maxLength={11} className="bg-muted/40 h-10" placeholder="Preencha aqui" {...register("cpf")} />
 
           <FieldError errors={[errors.cpf]} />
         </Field>
@@ -43,7 +43,7 @@ export default function PassageiroFields() {
 
           <Input
             maxLength={15}
-            className="bg-muted/40 py-5 px-2"
+            className="bg-muted/40 h-10"
             placeholder="Preencha aqui"
             {...register("cartaoSus")}
           />
@@ -58,7 +58,7 @@ export default function PassageiroFields() {
             type="date"
             max={new Date().toISOString().split("T")[0]}
             autoComplete="bday"
-            className="bg-muted/40 h-11 px-3"
+            className="bg-muted/40 h-10"
             placeholder="Preencha aqui"
             {...register("dataNascimento")}
           />
@@ -75,7 +75,7 @@ export default function PassageiroFields() {
             type="tel"
             maxLength={11}
             autoComplete="tel"
-            className="bg-muted/40 py-5 px-2"
+            className="bg-muted/40 h-10"
             placeholder="Preencha aqui"
             {...register("telefone")}
           />
@@ -89,7 +89,7 @@ export default function PassageiroFields() {
           <Input
             maxLength={50}
             autoComplete="city"
-            className="bg-muted/40 py-5 px-2"
+            className="bg-muted/40 h-10"
             placeholder="Preencha aqui"
             {...register("municipio")}
           />
@@ -102,7 +102,7 @@ export default function PassageiroFields() {
 
           <Input
             autoComplete="street-address"
-            className="bg-muted/40 py-5 px-2"
+            className="bg-muted/40 h-10"
             placeholder="Preencha aqui"
             {...register("endereco")}
           />

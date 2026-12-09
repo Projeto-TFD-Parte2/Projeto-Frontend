@@ -26,7 +26,7 @@ export default function MotoristaBaseFields() {
             required
             autoComplete="street-address"
             maxLength={255}
-            className="bg-muted/40 py-5 px-2"
+            className="bg-muted/40 h-10"
             placeholder="Preencha aqui"
             {...register("endereco")}
           />
@@ -42,7 +42,7 @@ export default function MotoristaBaseFields() {
           <Input
             required
             maxLength={11}
-            className="bg-muted/40 py-5 px-2"
+            className="bg-muted/40 h-10"
             placeholder="Preencha aqui"
             {...register("cpf")}
           />
@@ -60,7 +60,7 @@ export default function MotoristaBaseFields() {
               </FieldLabel>
 
               <Select value={field.value ?? ""} onValueChange={field.onChange}>
-                <SelectTrigger className="w-full bg-muted/40 py-5" aria-invalid={fieldState.invalid}>
+                <SelectTrigger className="w-full bg-muted/40 h-10" aria-invalid={fieldState.invalid}>
                   <SelectValue placeholder="Selecione o vínculo" />
                 </SelectTrigger>
 
@@ -86,7 +86,7 @@ export default function MotoristaBaseFields() {
           <Input
             required
             maxLength={11}
-            className="bg-muted/40 py-5 px-2"
+            className="bg-muted/40 h-10"
             placeholder="Preencha aqui"
             {...register("renach")}
           />
@@ -104,7 +104,7 @@ export default function MotoristaBaseFields() {
               </FieldLabel>
 
               <Select value={field.value ?? ""} onValueChange={field.onChange}>
-                <SelectTrigger className="w-full bg-muted/40 py-5" aria-invalid={fieldState.invalid}>
+                <SelectTrigger className="w-full bg-muted/40 h-10" aria-invalid={fieldState.invalid}>
                   <SelectValue placeholder="Selecione a categoria da habilitação" />
                 </SelectTrigger>
 
@@ -131,7 +131,7 @@ export default function MotoristaBaseFields() {
             required
             type="date"
             min={new Date().toISOString().split("T")[0]}
-            className="bg-muted/40 h-11 px-3"
+            className="bg-muted/40 h-10"
             placeholder="Preencha aqui"
             {...register("validadeHabilitacao")}
           />

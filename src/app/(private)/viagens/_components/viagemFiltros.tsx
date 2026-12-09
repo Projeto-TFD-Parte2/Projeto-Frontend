@@ -38,7 +38,7 @@ export default function ViagemFiltros({
           value={filtros.motoristaId ? String(filtros.motoristaId) : "all"}
           onValueChange={(value) => onFiltroChange("motoristaId", value === "all" ? undefined : Number(value))}
         >
-          <SelectTrigger className="w-full bg-background py-5" aria-label="Filtrar por motorista">
+          <SelectTrigger className="w-full h-10 bg-card" aria-label="Filtrar por motorista">
             <SelectValue placeholder="Motorista" />
           </SelectTrigger>
 
@@ -57,7 +57,7 @@ export default function ViagemFiltros({
           value={filtros.passageiroId ? String(filtros.passageiroId) : "all"}
           onValueChange={(value) => onFiltroChange("passageiroId", value === "all" ? undefined : Number(value))}
         >
-          <SelectTrigger className="w-full bg-background py-5" aria-label="Filtrar por passageiro">
+          <SelectTrigger className="w-full h-10 bg-card" aria-label="Filtrar por passageiro">
             <SelectValue placeholder="Passageiro" />
           </SelectTrigger>
 
@@ -76,7 +76,7 @@ export default function ViagemFiltros({
           value={filtros.veiculoId ? String(filtros.veiculoId) : "all"}
           onValueChange={(value) => onFiltroChange("veiculoId", value === "all" ? undefined : Number(value))}
         >
-          <SelectTrigger className="w-full bg-background py-5" aria-label="Filtrar por veículo">
+          <SelectTrigger className="w-full h-10 bg-card" aria-label="Filtrar por veículo">
             <SelectValue placeholder="Veículo" />
           </SelectTrigger>
 
@@ -95,7 +95,7 @@ export default function ViagemFiltros({
           value={filtros.cidadeDestinoId ? String(filtros.cidadeDestinoId) : "all"}
           onValueChange={(value) => onFiltroChange("cidadeDestinoId", value === "all" ? undefined : Number(value))}
         >
-          <SelectTrigger className="w-full bg-background py-5" aria-label="Filtrar por cidade de destino">
+          <SelectTrigger className="w-full h-10 bg-card" aria-label="Filtrar por cidade de destino">
             <SelectValue placeholder="Cidade de destino" />
           </SelectTrigger>
 
@@ -117,7 +117,7 @@ export default function ViagemFiltros({
           value={filtros.dataInicio ?? ""}
           max={filtros.dataFim ?? ""}
           onChange={(e) => onFiltroChange("dataInicio", e.target.value || undefined)}
-          className="bg-background py-5 sm:w-56"
+          className="h-10 bg-card sm:w-56"
           aria-label="Data de início"
         />
 
@@ -126,14 +126,15 @@ export default function ViagemFiltros({
           min={filtros.dataInicio ?? ""}
           value={filtros.dataFim ?? ""}
           onChange={(e) => onFiltroChange("dataFim", e.target.value || undefined)}
-          className="bg-background py-5 sm:w-56"
+          className="h-10 bg-card sm:w-56"
           aria-label="Data de fim"
         />
 
         {temFiltroAtivo ? (
           <Button
             variant="outline"
-            className="cursor-pointer py-5 bg-blue-600 text-white hover:bg-blue-500 hover:text-white"
+            size="lg"
+            className="cursor-pointer h-10 border-blue-200 bg-blue-700 text-white hover:bg-blue-600 hover:text-white dark:border-blue-800"
             onClick={onLimparFiltros}
             title="Limpar filtros"
             type="button"

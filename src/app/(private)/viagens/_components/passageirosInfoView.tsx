@@ -20,12 +20,12 @@ export default function PassageirosInfoView({ pessoas }: { pessoas: ViagemPessoa
       {pessoas.map((viagemPessoa) => (
         <div
           key={viagemPessoa.id}
-          className="flex items-center justify-between rounded-lg border bg-muted/30 p-3"
+          className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 p-3.5"
         >
           <div className="flex flex-col">
-            <span className="text-base font-semibold text-slate-900">{viagemPessoa.pessoa.nome}</span>
+            <span className="text-base font-bold text-slate-950 dark:text-white">{viagemPessoa.pessoa.nome}</span>
 
-            <div className="mt-1 flex gap-4 text-sm text-slate-500">
+            <div className="mt-1 flex flex-wrap gap-4 text-sm text-slate-600 dark:text-slate-300">
               {viagemPessoa.pessoa.cpf && <span>CPF: {viagemPessoa.pessoa.cpf}</span>}
 
               {viagemPessoa.observacao && <span>Obs: {viagemPessoa.observacao}</span>}

@@ -60,25 +60,25 @@ export default function getUsuarioColumns({ onEdit, onEditSenha }: UsuarioColumn
       id: "actions",
       header: "Ações",
       cell: ({ row }) => (
-        <div className="flex gap-2">
+        <div className="flex gap-1.5">
           <Button
             title="Editar usuário"
-            className="cursor-pointer"
-            size="icon"
+            className="cursor-pointer text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+            size="icon-sm"
             variant="ghost"
             onClick={() => onEdit(row.original)}
           >
-            <Pencil className="size-4 text-slate-600" />
+            <Pencil className="size-4" />
           </Button>
 
           <Button
             title="Editar senha"
-            className="cursor-pointer"
-            size="icon"
+            className="cursor-pointer text-blue-600 hover:bg-blue-50 hover:text-blue-700 dark:text-blue-400 dark:hover:bg-blue-950/60 dark:hover:text-blue-300"
+            size="icon-sm"
             variant="ghost"
             onClick={() => onEditSenha(row.original)}
           >
-            <KeyRound className="size-4 text-slate-600" />
+            <KeyRound className="size-4" />
           </Button>
         </div>
       ),

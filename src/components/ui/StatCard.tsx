@@ -10,15 +10,27 @@ interface StatCardProps {
 
 export default function StatCard({ label, value, subValue, icon, trend = "neutral" }: StatCardProps) {
   return (
-    <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between transition-colors">
-      <div className="flex justify-between items-start mb-2">
-        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">{label}</span>
-        <span className="p-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-slate-600 dark:text-slate-300">{icon}</span>
+    <div className="bg-card p-6 rounded-2xl border border-border shadow-xs flex flex-col justify-between gap-4 transition-colors">
+      <div className="flex justify-between items-center gap-3">
+        <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+          {label}
+        </span>
+        <span className="flex size-10 items-center justify-center bg-blue-50 dark:bg-blue-950/60 rounded-xl text-blue-700 dark:text-blue-300">
+          {icon}
+        </span>
       </div>
       <div>
-        <div className="text-3xl font-bold text-slate-800 dark:text-slate-100">{value}</div>
+        <div className="text-3xl font-bold tracking-tight tabular-nums text-slate-950 dark:text-white">{value}</div>
         {subValue && (
-          <div className={`text-xs mt-1 ${trend === "positive" ? "text-green-600 dark:text-green-400" : "text-slate-500 dark:text-slate-400"}`}>{subValue}</div>
+          <div
+            className={`text-sm font-medium mt-1 ${
+              trend === "positive"
+                ? "text-emerald-700 dark:text-emerald-400"
+                : "text-slate-600 dark:text-slate-400"
+            }`}
+          >
+            {subValue}
+          </div>
         )}
       </div>
     </div>

@@ -84,7 +84,7 @@ export default function ViagemEditFields({ veiculos, motoristas, cidades, passag
                 value={field.value ? String(field.value) : ""}
                 onValueChange={(val) => field.onChange(val ? Number(val) : undefined)}
               >
-                <SelectTrigger className="w-full bg-muted/40 py-5" aria-invalid={fieldState.invalid}>
+                <SelectTrigger className="w-full bg-muted/40 h-10" aria-invalid={fieldState.invalid}>
                   <SelectValue placeholder="Selecione o veículo" />
                 </SelectTrigger>
 
@@ -117,7 +117,7 @@ export default function ViagemEditFields({ veiculos, motoristas, cidades, passag
                 value={field.value ? String(field.value) : ""}
                 onValueChange={(val) => field.onChange(val ? Number(val) : undefined)}
               >
-                <SelectTrigger className="w-full bg-muted/40 py-5" aria-invalid={fieldState.invalid}>
+                <SelectTrigger className="w-full bg-muted/40 h-10" aria-invalid={fieldState.invalid}>
                   <SelectValue placeholder="Selecione o motorista" />
                 </SelectTrigger>
 
@@ -150,7 +150,7 @@ export default function ViagemEditFields({ veiculos, motoristas, cidades, passag
                 value={field.value ? String(field.value) : ""}
                 onValueChange={(val) => field.onChange(val ? Number(val) : undefined)}
               >
-                <SelectTrigger className="w-full bg-muted/40 py-5" aria-invalid={fieldState.invalid}>
+                <SelectTrigger className="w-full bg-muted/40 h-10" aria-invalid={fieldState.invalid}>
                   <SelectValue placeholder="Selecione a cidade de origem" />
                 </SelectTrigger>
 
@@ -183,7 +183,7 @@ export default function ViagemEditFields({ veiculos, motoristas, cidades, passag
                 value={field.value ? String(field.value) : ""}
                 onValueChange={(val) => field.onChange(val ? Number(val) : undefined)}
               >
-                <SelectTrigger className="w-full bg-muted/40 py-5" aria-invalid={fieldState.invalid}>
+                <SelectTrigger className="w-full bg-muted/40 h-10" aria-invalid={fieldState.invalid}>
                   <SelectValue placeholder="Selecione a cidade de destino" />
                 </SelectTrigger>
 
@@ -214,7 +214,7 @@ export default function ViagemEditFields({ veiculos, motoristas, cidades, passag
 
           <Input
             type="datetime-local"
-            className="bg-muted/40 py-5 px-3"
+            className="bg-muted/40 h-10"
             {...register("dataSaida")}
             aria-invalid={!!errors.dataSaida}
           />
@@ -228,7 +228,7 @@ export default function ViagemEditFields({ veiculos, motoristas, cidades, passag
           <Input
             type="datetime-local"
             min={dataSaidaSelecionada || undefined}
-            className="bg-muted/40 py-5 px-3"
+            className="bg-muted/40 h-10"
             {...register("dataEntrada")}
             aria-invalid={!!errors.dataEntrada}
           />
@@ -242,7 +242,7 @@ export default function ViagemEditFields({ veiculos, motoristas, cidades, passag
 
             <Input
               placeholder="Observações da viagem (opcional)"
-              className="bg-muted/40 py-5 px-3"
+              className="bg-muted/40 h-10"
               {...register("observacao")}
               aria-invalid={!!errors.observacao}
             />
@@ -323,7 +323,7 @@ export default function ViagemEditFields({ veiculos, motoristas, cidades, passag
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-end">
             <div className="sm:col-span-5">
               <Select value={novoPassageiroId} onValueChange={setNovoPassageiroId}>
-                <SelectTrigger className="w-full bg-background h-9 text-xs">
+                <SelectTrigger className="w-full bg-card h-9 text-sm">
                   <SelectValue placeholder="Selecione o passageiro" />
                 </SelectTrigger>
 
@@ -342,7 +342,7 @@ export default function ViagemEditFields({ veiculos, motoristas, cidades, passag
                 value={novoTipoParticipacao}
                 onValueChange={(val) => setNovoTipoParticipacao(val as TipoParticipacao)}
               >
-                <SelectTrigger className="w-full bg-background h-9 text-xs">
+                <SelectTrigger className="w-full bg-card h-9 text-sm">
                   <SelectValue placeholder="Tipo" />
                 </SelectTrigger>
 
@@ -362,7 +362,7 @@ export default function ViagemEditFields({ veiculos, motoristas, cidades, passag
                 placeholder="Obs. (opcional)"
                 value={novaObservacao}
                 onChange={(e) => setNovaObservacao(e.target.value)}
-                className="bg-background h-9 text-xs"
+                className="bg-card h-9 text-sm"
               />
             </div>
 

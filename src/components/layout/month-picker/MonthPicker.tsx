@@ -21,7 +21,7 @@ export function MonthPicker({
   value,
   onChange,
   trigger,
-  classNameCalendarItemSelected = "bg-slate-600 hover:bg-slate-700",
+  classNameCalendarItemSelected = "bg-blue-600 hover:bg-blue-700 text-white",
 }: MonthPickerProps) {
   const [open, setOpen] = useState(false);
   const [year, setYear] = useState(value.getFullYear());
@@ -37,7 +37,8 @@ export function MonthPicker({
         {trigger ?? (
           <Button
             title="Selecionar período"
-            className="cursor-pointer justify-between p-5 bg-blue-600 hover:bg-blue-700 text-white text-md"
+            size="lg"
+            className="cursor-pointer justify-between bg-blue-700 hover:bg-blue-600 text-white capitalize"
           >
             <div className="flex items-center gap-2">
               <CalendarIcon className="size-4" />
@@ -51,13 +52,13 @@ export function MonthPicker({
 
       <PopoverContent className="w-72 p-4">
         <div className="flex items-center justify-between mb-4">
-          <Button size="icon" variant="ghost" onClick={() => setYear((y) => y - 1)}>
+          <Button size="icon" variant="ghost" className="cursor-pointer" onClick={() => setYear((y) => y - 1)}>
             <ChevronLeft className="size-4" />
           </Button>
 
-          <span className="font-semibold text-lg">{year}</span>
+          <span className="font-bold text-base text-foreground">{year}</span>
 
-          <Button size="icon" variant="ghost" onClick={() => setYear((y) => y + 1)}>
+          <Button size="icon" variant="ghost" className="cursor-pointer" onClick={() => setYear((y) => y + 1)}>
             <ChevronRight className="size-4" />
           </Button>
         </div>
@@ -69,7 +70,7 @@ export function MonthPicker({
             return (
               <Button
                 key={month}
-                className={`cursor-pointer ${selected ? classNameCalendarItemSelected : ""}`}
+                className={`cursor-pointer ${selected ? classNameCalendarItemSelected : "text-foreground"}`}
                 variant={selected ? "default" : "ghost"}
                 onClick={() => handleSelectMonth(index)}
               >

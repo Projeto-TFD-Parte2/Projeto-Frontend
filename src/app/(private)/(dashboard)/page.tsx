@@ -25,8 +25,15 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Dashboard</h1>
+      <div className="flex flex-wrap justify-between items-center gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-[26px] font-bold tracking-tight text-slate-950 dark:text-white">
+            Dashboard
+          </h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            Resumo operacional de viagens, passageiros, motoristas e veículos
+          </p>
+        </div>
 
         <MonthPicker value={date} onChange={setDate} />
       </div>
@@ -39,7 +46,7 @@ export default function DashboardPage() {
             <StatCard
               label="Total de Viagens"
               value={`${data.totalViagens}`}
-              subValue="Feitas"
+              subValue="Realizadas no período"
               icon={<Briefcase size={iconSize} />}
             />
             <StatCard
@@ -63,24 +70,42 @@ export default function DashboardPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="lg:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
-              <h2 className="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase mb-6 tracking-wide">Viagens por Destino</h2>
-              <div className="space-y-4">
+            <div className="lg:col-span-2 bg-card p-6 rounded-2xl border border-border shadow-xs transition-colors">
+              <div className="mb-6">
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  Viagens por Destino
+                </h2>
+                <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
+                  Distribuição das viagens realizadas por cidade de destino
+                </p>
+              </div>
+              <div className="space-y-5">
                 {data.viagensPorDestino.length ? (
                   <>
-                    {data.viagensPorDestino.map((item) => (
-                      <div key={item.cidade} className="space-y-3">
-                        <div className="flex justify-between text-xs font-medium text-slate-600 dark:text-slate-400">
-                          <span>{item.cidade}</span>
-                          <span>{item.quantidadeViagens}</span>
+                    {data.viagensPorDestino.map((item) => {
+                      const percentage =
+                        data.totalViagens > 0
+                          ? Math.min(100, Math.round((item.quantidadeViagens / data.totalViagens) * 100))
+                          : 0;
+
+                      return (
+                        <div key={item.cidade} className="space-y-2">
+                          <div className="flex items-center justify-between gap-2 text-sm">
+                            <span className="font-semibold text-slate-800 dark:text-slate-100">{item.cidade}</span>
+                            <span className="font-bold tabular-nums text-blue-700 dark:text-blue-400">
+                              {item.quantidadeViagens}{" "}
+                              <span className="font-medium text-slate-500 dark:text-slate-400">({percentage}%)</span>
+                            </span>
+                          </div>
+                          <div className="h-2.5 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-blue-600 dark:bg-blue-500 rounded-full transition-all duration-300"
+                              style={{ width: `${percentage}%` }}
+                            />
+                          </div>
                         </div>
-                        <div className="h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                          <div
-                            className={`h-full bg-blue-600 rounded-full ${item.quantidadeViagens ? `w-[${(item.quantidadeViagens * data.totalViagens) / 100}%]` : 0}`}
-                          ></div>
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </>
                 ) : (
                   <EmptyCustom

@@ -46,17 +46,24 @@ export default function VeiculosPage() {
 
   return (
     <FormProvider {...form}>
-      <div className="flex flex-col gap-8">
-        <div className="flex justify-between">
-          <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Veículos Cadastrados</h1>
+      <div className="flex flex-col gap-7">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-[26px] font-bold tracking-tight text-slate-950 dark:text-white">
+              Veículos Cadastrados
+            </h1>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              Controle a frota própria e locada disponível para as viagens
+            </p>
+          </div>
 
           <Button
-            className="bg-blue-700 hover:bg-blue-600 cursor-pointer p-3"
-            title="Adicionar novo veiculo"
-            size={"lg"}
+            className="bg-blue-700 hover:bg-blue-600 text-white cursor-pointer"
+            title="Adicionar novo veículo"
+            size="lg"
             onClick={handleOpenAdd}
           >
-            <Plus size={18} /> Novo Veiculo
+            <Plus size={18} /> Novo Veículo
           </Button>
         </div>
 
@@ -70,11 +77,11 @@ export default function VeiculosPage() {
             data={data || []}
             searchColumn="nome"
             isLoading={isLoading}
-            searchPlaceholder="Pesquisar veiculos..."
+            searchPlaceholder="Pesquisar veículos..."
             statusFilter={{
               column: "tipo",
               options: [
-                { label: "Proprio", value: TipoVeiculo.Proprio },
+                { label: "Próprio", value: TipoVeiculo.Proprio },
                 { label: "Locado", value: TipoVeiculo.Locado },
               ],
             }}

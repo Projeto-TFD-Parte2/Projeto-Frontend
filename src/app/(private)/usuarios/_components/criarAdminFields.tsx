@@ -22,7 +22,7 @@ export default function CriarAdminFields() {
         <Input
           required
           autoComplete="name"
-          className="bg-muted/40 py-5 px-2"
+          className="bg-muted/40 h-10"
           placeholder="Preencha aqui"
           {...register("nome")}
         />
@@ -39,7 +39,7 @@ export default function CriarAdminFields() {
           required
           type="email"
           autoComplete="email"
-          className="bg-muted/40 h-11 px-3"
+          className="bg-muted/40 h-10"
           placeholder="Preencha aqui"
           {...register("email")}
         />
@@ -55,7 +55,7 @@ export default function CriarAdminFields() {
         <InputPassword
           required
           autoComplete="new-password"
-          className="bg-muted/40 h-11 px-3 pr-10"
+          className="bg-muted/40 h-10"
           placeholder="Preencha aqui"
           {...register("password")}
         />

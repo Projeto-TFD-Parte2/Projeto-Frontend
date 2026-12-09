@@ -49,21 +49,29 @@ export default function HabilitacoesVencendoView() {
       return (
         <div
           key={m.id}
-          className="flex items-center justify-between rounded-lg border border-orange-200 bg-orange-50 p-3"
+          className="flex items-center justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50/90 dark:border-amber-900/60 dark:bg-amber-950/35 p-4"
         >
           <div className="flex flex-col">
-            <span className="text-base font-semibold text-slate-900">{m.nome}</span>
+            <span className="text-base font-bold text-slate-950 dark:text-white">{m.nome}</span>
 
-            <div className="mt-1 flex gap-4 text-sm text-slate-500">
-              <span>CPF: {m.cpf}</span>
-              <span>RENACH: {m.renach}</span>
+            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-700 dark:text-slate-300">
+              <span>
+                <strong className="font-semibold text-slate-900 dark:text-white">CPF:</strong> {m.cpf}
+              </span>
+              <span>
+                <strong className="font-semibold text-slate-900 dark:text-white">RENACH:</strong> {m.renach}
+              </span>
             </div>
           </div>
 
-          <div className="text-right">
-            <p className="text-sm font-medium text-orange-600">Vence em</p>
+          <div className="shrink-0 text-right">
+            <p className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300">
+              {diasRestantes < 0 ? "Vencida há" : "Vence em"}
+            </p>
 
-            <p className="text-2xl font-bold text-orange-700">{diasRestantes} dias</p>
+            <p className="text-2xl font-bold tabular-nums text-amber-800 dark:text-amber-200">
+              {Math.abs(diasRestantes)} {Math.abs(diasRestantes) === 1 ? "dia" : "dias"}
+            </p>
           </div>
         </div>
       );
@@ -73,7 +81,7 @@ export default function HabilitacoesVencendoView() {
   return (
     <section className="flex flex-col gap-5">
       <Select value={meses} onValueChange={setMeses}>
-        <SelectTrigger className=" bg-muted/40 py-5">
+        <SelectTrigger className="w-full h-10 bg-muted/40">
           <SelectValue />
         </SelectTrigger>
 
@@ -90,7 +98,7 @@ export default function HabilitacoesVencendoView() {
         </SelectContent>
       </Select>
 
-      <div className="cursor-all-scroll flex flex-col gap-4 min-h-30 max-h-90 overflow-y-auto">{renderContent()}</div>
+      <div className="flex flex-col gap-3 min-h-30 max-h-90 overflow-y-auto pr-1">{renderContent()}</div>
     </section>
   );
 }

@@ -23,7 +23,7 @@ export default function EditUsuarioFields() {
         <Input
           required
           autoComplete="name"
-          className="bg-muted/40 py-5 px-2"
+          className="bg-muted/40 h-10"
           placeholder="Preencha aqui"
           {...register("nome")}
         />
@@ -40,7 +40,7 @@ export default function EditUsuarioFields() {
           required
           type="email"
           autoComplete="email"
-          className="bg-muted/40 h-11 px-3"
+          className="bg-muted/40 h-10"
           placeholder="Preencha aqui"
           {...register("email")}
         />
@@ -58,7 +58,7 @@ export default function EditUsuarioFields() {
             </FieldLabel>
 
             <Select value={field.value} onValueChange={field.onChange}>
-              <SelectTrigger className="w-full bg-muted/40 py-5" aria-invalid={fieldState.invalid}>
+              <SelectTrigger className="w-full bg-muted/40 h-10" aria-invalid={fieldState.invalid}>
                 <SelectValue placeholder="Selecione" />
               </SelectTrigger>
 

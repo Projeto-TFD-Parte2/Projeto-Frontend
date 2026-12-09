@@ -16,7 +16,7 @@ export default function Pagination<TData>({ table, isLoading, hasNextPage }: Pag
 
   return (
     <div className="flex items-center justify-between gap-2">
-      <span className="text-sm text-muted-foreground tabular-nums">
+      <span className="text-sm font-medium text-slate-600 dark:text-slate-300 tabular-nums">
         {isManual
           ? `Página ${table.getState().pagination.pageIndex + 1}`
           : `Página ${table.getState().pagination.pageIndex + 1} de ${Math.max(1, table.getPageCount())}`}
@@ -25,13 +25,20 @@ export default function Pagination<TData>({ table, isLoading, hasNextPage }: Pag
         <Button
           variant="outline"
           size="sm"
+          className="cursor-pointer"
           onClick={() => table.previousPage()}
           disabled={!table.getCanPreviousPage() || isLoading}
         >
           <ChevronLeft className="size-4" />
           Anterior
         </Button>
-        <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!canNextPage || isLoading}>
+        <Button
+          variant="outline"
+          size="sm"
+          className="cursor-pointer"
+          onClick={() => table.nextPage()}
+          disabled={!canNextPage || isLoading}
+        >
           Próxima
           <ChevronRight className="size-4" />
         </Button>

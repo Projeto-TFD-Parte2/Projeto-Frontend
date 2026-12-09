@@ -6,7 +6,7 @@ export default function DashboardSkeleton() {
       {/* Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {Array.from({ length: 4 }).map((_, index) => (
-          <div key={index} className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <div key={index} className="bg-card p-6 rounded-2xl border border-border shadow-xs space-y-4">
             <Skeleton className="h-4 w-32" />
             <Skeleton className="h-8 w-20" />
             <Skeleton className="h-3 w-24" />
@@ -15,18 +15,18 @@ export default function DashboardSkeleton() {
       </div>
 
       {/* Gráfico/lista */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
-        <div className="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-6">
-          <Skeleton className="h-4 w-48" />
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="lg:col-span-2 bg-card p-6 rounded-2xl border border-border shadow-xs space-y-6">
+          <Skeleton className="h-5 w-48" />
 
           {Array.from({ length: 5 }).map((_, index) => (
-            <div key={index} className="space-y-3">
+            <div key={index} className="space-y-2.5">
               <div className="flex justify-between">
-                <Skeleton className="h-3 w-24" />
-                <Skeleton className="h-3 w-10" />
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className="h-4 w-12" />
               </div>
 
-              <Skeleton className="h-3 w-full rounded-full" />
+              <Skeleton className="h-2.5 w-full rounded-full" />
             </div>
           ))}
         </div>

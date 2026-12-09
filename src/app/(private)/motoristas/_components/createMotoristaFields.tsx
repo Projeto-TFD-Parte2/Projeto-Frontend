@@ -22,8 +22,8 @@ export default function CreateMotoristaFields() {
 
       <div className="flex flex-col gap-3">
         <div>
-          <h2 className="font-semibold text-slate-800">Dados de usuário</h2>
-          <h4 className="text-xs text-muted-foreground">Os dados abaixo poderão ser editados na tela de usuários</h4>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white">Dados de usuário</h2>
+          <p className="text-xs text-slate-600 dark:text-slate-400">Os dados abaixo poderão ser editados na tela de usuários</p>
         </div>
 
         <Separator />
@@ -38,7 +38,7 @@ export default function CreateMotoristaFields() {
           <Input
             required
             autoComplete="name"
-            className="bg-muted/40 py-5 px-2"
+            className="bg-muted/40 h-10"
             placeholder="Preencha aqui"
             {...register("nome")}
           />
@@ -55,7 +55,7 @@ export default function CreateMotoristaFields() {
             required
             type="email"
             autoComplete="email"
-            className="bg-muted/40 h-11 px-3"
+            className="bg-muted/40 h-10"
             placeholder="Preencha aqui"
             {...register("email")}
           />
@@ -71,7 +71,7 @@ export default function CreateMotoristaFields() {
           <InputPassword
             required
             autoComplete="new-password"
-            className="bg-muted/40 h-11 px-3 pr-10"
+            className="bg-muted/40 h-10"
             placeholder="Preencha aqui"
             {...register("password")}
           />

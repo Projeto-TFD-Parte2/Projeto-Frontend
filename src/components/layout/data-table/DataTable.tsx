@@ -102,13 +102,13 @@ export default function DataTable<TData, TValue>({
         />
       )}
 
-      <div className="rounded-md border bg-card">
+      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-xs">
         <Table>
-          <TableHeader className="bg-muted/70 border-b">
+          <TableHeader className="bg-slate-100/90 dark:bg-slate-800/70 border-b border-border">
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
+              <TableRow key={headerGroup.id} className="hover:bg-transparent">
                 {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id} className="font-semibold py-3">
+                  <TableHead key={header.id}>
                     {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                   </TableHead>
                 ))}
@@ -120,7 +120,7 @@ export default function DataTable<TData, TValue>({
               Array.from({ length: Math.min(pageSize, 5) }).map((_, i) => (
                 <TableRow key={`skeleton-${i}`}>
                   {Array.from({ length: columnCount }).map((__, j) => (
-                    <TableCell key={j} className="py-3">
+                    <TableCell key={j} className="py-4">
                       <Skeleton className="h-4 w-full" />
                     </TableCell>
                   ))}
@@ -131,7 +131,11 @@ export default function DataTable<TData, TValue>({
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() ? "selected" : undefined}
-                  className={`${index % 2 === 0 ? "bg-background hover:bg-muted/50" : "bg-sky-50/70 dark:bg-slate-800/40 hover:bg-sky-100/70 dark:hover:bg-slate-800/70"} text-foreground`}
+                  className={`${
+                    index % 2 === 0
+                      ? "bg-card hover:bg-blue-50/40 dark:hover:bg-slate-800/60"
+                      : "bg-slate-50/80 dark:bg-slate-800/35 hover:bg-blue-50/60 dark:hover:bg-slate-800/75"
+                  } text-foreground transition-colors`}
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>

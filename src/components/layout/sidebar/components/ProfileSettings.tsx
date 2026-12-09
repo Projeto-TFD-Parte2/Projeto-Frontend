@@ -38,13 +38,14 @@ export default function ProfileSettings() {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <div
-            title="Exibir configurações"
-            className="flex items-center gap-2 bg-blue-800 px-3 py-2 rounded-full cursor-pointer hover:bg-blue-700 transition-colors"
+          <button
+            type="button"
+            title="Exibir configurações da conta"
+            className="w-full flex items-center gap-2.5 bg-white/10 hover:bg-white/15 border border-white/10 px-3.5 py-2.5 rounded-xl cursor-pointer transition-colors text-left"
           >
-            <UserCircle size={24} />
-            <span className="text-xs font-medium">{user?.nome}</span>
-          </div>
+            <UserCircle size={22} className="shrink-0 text-blue-300" />
+            <span className="truncate text-sm font-medium text-white">{user?.nome}</span>
+          </button>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent>

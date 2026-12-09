@@ -44,11 +44,11 @@ export default function FormModal({
 
   return (
     <ModalCustom open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={`${dialogSize[size]} ${className}`}>
+      <DialogContent className={`${dialogSize[size]} ${className ?? ""}`.trim()}>
         <form onSubmit={onSubmit}>
-          <DialogHeader className="mb-3">
-            <DialogTitle className={`text-${size} font-heading`}>{title}</DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
+          <DialogHeader className="mb-5">
+            <DialogTitle className="text-xl font-bold font-heading text-foreground">{title}</DialogTitle>
+            {description ? <DialogDescription className="text-sm">{description}</DialogDescription> : null}
           </DialogHeader>
 
           {children}
@@ -62,10 +62,10 @@ export default function FormModal({
             <Button
               title="Salvar dados"
               type="submit"
-              className="bg-green-500 hover:bg-green-400 cursor-pointer"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
               disabled={loading || disabled}
             >
-              {loading ? "Salvando.." : "Salvar"}
+              {loading ? "Salvando..." : "Salvar"}
             </Button>
           </DialogFooter>
         </form>

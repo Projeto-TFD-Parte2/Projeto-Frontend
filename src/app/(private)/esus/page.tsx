@@ -297,11 +297,11 @@ export default function EsusSearchPage() {
           </div>
 
           <div>
-            <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">
+            <h1 className="text-2xl sm:text-[26px] font-bold tracking-tight text-slate-950 dark:text-white">
               Buscar cidadão no e-SUS
             </h1>
 
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
               Consulte os dados cadastrais pelo CPF ou Cartão SUS.
             </p>
           </div>
@@ -343,7 +343,8 @@ export default function EsusSearchPage() {
 
           <Button
             type="submit"
-            className="h-10 bg-blue-700 hover:bg-blue-600"
+            size="lg"
+            className="h-10 bg-blue-700 text-white hover:bg-blue-600 cursor-pointer"
             disabled={searchMutation.isPending}
           >
             {searchMutation.isPending ? (
@@ -443,11 +444,11 @@ export default function EsusSearchPage() {
             <dl className="grid gap-x-8 gap-y-5 p-6 sm:grid-cols-2">
               {displayFields.map((field) => (
                 <div key={field.label}>
-                  <dt className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">
                     {field.label}
                   </dt>
 
-                  <dd className="mt-1 break-words text-sm font-medium text-slate-800 dark:text-slate-100">
+                  <dd className="mt-1 break-words text-[15px] font-semibold text-slate-950 dark:text-white">
                     {field.value}
                   </dd>
                 </div>

@@ -13,14 +13,14 @@ export default function InputPassword({ className, ...props }: InputPasswordProp
 
   return (
     <div className="relative">
-      <Input {...props} type={showPassword ? "text" : "password"} className={`pr-10 ${className ?? ""}`} />
+      <Input {...props} type={showPassword ? "text" : "password"} className={`pr-11 ${className ?? ""}`} />
 
       <Button
         type="button"
         variant="ghost"
         size="icon"
         onClick={() => setShowPassword((prev) => !prev)}
-        className="cursor-pointer absolute right-0 top-0 h-11 w-10"
+        className="cursor-pointer absolute right-1 top-1/2 -translate-y-1/2 size-8 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100"
         tabIndex={-1}
         aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
       >

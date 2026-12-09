@@ -72,38 +72,48 @@ export default function ViagemDetalhesView({ viagem }: ViagemDetalhesViewProps) 
       {/* Grid: Motorista e Veículo */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {/* Card Motorista */}
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-2xs transition-colors">
-          <div className="mb-3 flex items-center gap-2 border-b dark:border-slate-800 pb-2 text-slate-800 dark:text-slate-100">
+        <div className="rounded-xl border border-border bg-card p-5 shadow-2xs transition-colors">
+          <div className="mb-3.5 flex items-center gap-2 border-b border-border pb-2.5 text-slate-900 dark:text-white">
             <User className="size-4 text-blue-600 dark:text-blue-400" />
-            <h4 className="text-sm font-semibold">Motorista Responsável</h4>
+            <h4 className="text-sm font-bold">Motorista Responsável</h4>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="grid grid-cols-2 gap-3 text-sm">
             <div className="col-span-2 flex flex-col gap-0.5">
-              <span className="font-medium text-muted-foreground">Nome</span>
-              <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{motorista?.nome ?? "-"}</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Nome
+              </span>
+              <span className="text-[15px] font-bold text-slate-950 dark:text-white">{motorista?.nome ?? "-"}</span>
             </div>
 
             <div className="flex flex-col gap-0.5">
-              <span className="font-medium text-muted-foreground">CPF</span>
-              <span className="text-slate-800 dark:text-slate-300">{motorista?.cpf ?? "-"}</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                CPF
+              </span>
+              <span className="font-medium text-slate-800 dark:text-slate-100">{motorista?.cpf ?? "-"}</span>
             </div>
 
             <div className="flex flex-col gap-0.5">
-              <span className="font-medium text-muted-foreground">CNH / Categoria</span>
-              <span className="text-slate-800 dark:text-slate-300">
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                CNH / Categoria
+              </span>
+              <span className="font-medium text-slate-800 dark:text-slate-100">
                 {motorista?.tipoHabilitacao ? `Cat. ${motorista.tipoHabilitacao}` : "-"}
               </span>
             </div>
 
             <div className="flex flex-col gap-0.5">
-              <span className="font-medium text-muted-foreground">Vínculo</span>
-              <span className="text-slate-800 dark:text-slate-300">{motorista?.tipoVinculo ?? "-"}</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Vínculo
+              </span>
+              <span className="font-medium text-slate-800 dark:text-slate-100">{motorista?.tipoVinculo ?? "-"}</span>
             </div>
 
             <div className="flex flex-col gap-0.5">
-              <span className="font-medium text-muted-foreground">Validade CNH</span>
-              <span className="text-slate-800 dark:text-slate-300">
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Validade CNH
+              </span>
+              <span className="font-medium text-slate-800 dark:text-slate-100">
                 {motorista?.validadeHabilitacao
                   ? new Date(motorista.validadeHabilitacao).toLocaleDateString("pt-BR")
                   : "-"}
@@ -113,36 +123,46 @@ export default function ViagemDetalhesView({ viagem }: ViagemDetalhesViewProps) 
         </div>
 
         {/* Card Veículo */}
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-2xs transition-colors">
-          <div className="mb-3 flex items-center gap-2 border-b dark:border-slate-800 pb-2 text-slate-800 dark:text-slate-100">
+        <div className="rounded-xl border border-border bg-card p-5 shadow-2xs transition-colors">
+          <div className="mb-3.5 flex items-center gap-2 border-b border-border pb-2.5 text-slate-900 dark:text-white">
             <Bus className="size-4 text-blue-600 dark:text-blue-400" />
-            <h4 className="text-sm font-semibold">Veículo Utilizado</h4>
+            <h4 className="text-sm font-bold">Veículo Utilizado</h4>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="grid grid-cols-2 gap-3 text-sm">
             <div className="col-span-2 flex flex-col gap-0.5">
-              <span className="font-medium text-muted-foreground">Modelo / Nome</span>
-              <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{veiculo?.nome ?? "-"}</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Modelo / Nome
+              </span>
+              <span className="text-[15px] font-bold text-slate-950 dark:text-white">{veiculo?.nome ?? "-"}</span>
             </div>
 
             <div className="flex flex-col gap-0.5">
-              <span className="font-medium text-muted-foreground">Placa</span>
-              <span className="font-mono text-slate-800 dark:text-slate-300">{veiculo?.placa ?? "-"}</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Placa
+              </span>
+              <span className="font-mono font-semibold text-slate-800 dark:text-slate-100">{veiculo?.placa ?? "-"}</span>
             </div>
 
             <div className="flex flex-col gap-0.5">
-              <span className="font-medium text-muted-foreground">Ano</span>
-              <span className="text-slate-800 dark:text-slate-300">{veiculo?.ano ?? "-"}</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Ano
+              </span>
+              <span className="font-medium text-slate-800 dark:text-slate-100">{veiculo?.ano ?? "-"}</span>
             </div>
 
             <div className="flex flex-col gap-0.5">
-              <span className="font-medium text-muted-foreground">Renavam</span>
-              <span className="font-mono text-slate-800 dark:text-slate-300">{veiculo?.renavam ?? "-"}</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Renavam
+              </span>
+              <span className="font-mono font-medium text-slate-800 dark:text-slate-100">{veiculo?.renavam ?? "-"}</span>
             </div>
 
             <div className="flex flex-col gap-0.5">
-              <span className="font-medium text-muted-foreground">Tipo de Veículo</span>
-              <span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Tipo de Veículo
+              </span>
+              <span className="mt-0.5">
                 <Badge variant={veiculo?.tipo === TipoVeiculo.Proprio ? "success" : "warning"}>
                   {veiculo?.tipo ?? "Não informado"}
                 </Badge>
@@ -154,9 +174,9 @@ export default function ViagemDetalhesView({ viagem }: ViagemDetalhesViewProps) 
 
       {/* Observação da Viagem */}
       {viagem.observacao && (
-        <div className="rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-950/30 p-3 text-xs text-amber-900 dark:text-amber-200 shadow-2xs">
-          <div className="mb-1 flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-300">
-            <FileText className="size-3.5" />
+        <div className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/35 p-4 text-sm text-amber-950 dark:text-amber-100 shadow-2xs">
+          <div className="mb-1 flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-300">
+            <FileText className="size-4" />
             <span>Observações</span>
           </div>
           <p className="leading-relaxed">{viagem.observacao}</p>
@@ -164,11 +184,11 @@ export default function ViagemDetalhesView({ viagem }: ViagemDetalhesViewProps) 
       )}
 
       {/* Seção de Passageiros */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-2xs transition-colors">
-        <div className="mb-3 flex items-center justify-between border-b dark:border-slate-800 pb-2">
+      <div className="rounded-xl border border-border bg-card p-5 shadow-2xs transition-colors">
+        <div className="mb-3.5 flex items-center justify-between border-b border-border pb-2.5">
           <div className="flex items-center gap-2">
             <Users className="size-4 text-blue-600 dark:text-blue-400" />
-            <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white">
               Passageiros e Acompanhantes ({pessoas?.length ?? 0})
             </h4>
           </div>
@@ -181,17 +201,17 @@ export default function ViagemDetalhesView({ viagem }: ViagemDetalhesViewProps) 
             description="Essa viagem não possui pessoas registradas."
           />
         ) : (
-          <div className="flex flex-col gap-2 max-h-56 overflow-y-auto pr-1">
+          <div className="flex flex-col gap-2.5 max-h-60 overflow-y-auto pr-1">
             {pessoas.map((viagemPessoa) => (
               <div
                 key={viagemPessoa.id}
-                className="flex items-center justify-between rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 p-2.5 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/70"
+                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-slate-50/80 dark:bg-slate-800/50 p-3.5 transition-colors hover:bg-slate-100/70 dark:hover:bg-slate-800/80"
               >
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                <div className="flex flex-col gap-1">
+                  <span className="text-sm font-bold text-slate-950 dark:text-white">
                     {viagemPessoa.pessoa?.nome ?? `Pessoa #${viagemPessoa.pessoaId}`}
                   </span>
-                  <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
+                  <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600 dark:text-slate-300">
                     {viagemPessoa.pessoa?.cpf && <span>CPF: {viagemPessoa.pessoa.cpf}</span>}
                     {viagemPessoa.observacao && <span>Obs: {viagemPessoa.observacao}</span>}
                   </div>

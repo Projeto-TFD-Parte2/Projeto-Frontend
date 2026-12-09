@@ -28,7 +28,7 @@ export default function EditSenhaFields() {
             required
             type={showPassword ? "text" : "password"}
             autoComplete="new-password"
-            className="bg-muted/40 h-11 px-3 pr-10"
+            className="bg-muted/40 h-10 pr-11"
             placeholder="Preencha aqui"
             {...register("password")}
           />
@@ -38,7 +38,7 @@ export default function EditSenhaFields() {
             variant="ghost"
             size="icon"
             onClick={() => setShowPassword((prev) => !prev)}
-            className="absolute right-0 top-0 h-11 w-10"
+            className="cursor-pointer absolute right-1 top-1/2 -translate-y-1/2 size-8 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100"
             tabIndex={-1}
             aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
           >

@@ -55,25 +55,32 @@ export default function MotoristasPage() {
 
   return (
     <>
-      <div className="flex flex-col gap-8">
-        <div className="flex justify-between">
-          <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Motoristas Cadastrados</h1>
+      <div className="flex flex-col gap-7">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-[26px] font-bold tracking-tight text-slate-950 dark:text-white">
+              Motoristas Cadastrados
+            </h1>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              Gerencie motoristas, vínculos e alertas de validade da CNH
+            </p>
+          </div>
 
-          <div className="flex gap-2 items-center">
+          <div className="flex flex-wrap gap-2.5 items-center">
             <Button
-              variant={"destructive"}
-              className="border border-red-300 cursor-pointer p-3"
+              variant="outline"
+              className="border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 hover:text-amber-900 dark:border-amber-800/80 dark:bg-amber-950/50 dark:text-amber-300 dark:hover:bg-amber-950/80 cursor-pointer"
               title="Habilitações prestes a vencer"
-              size={"lg"}
+              size="lg"
               onClick={() => setIsInfoModalOpen(true)}
             >
-              Habilitações vencendo <Clock4 size={18} />
+              <Clock4 size={18} /> Habilitações vencendo
             </Button>
 
             <Button
-              className="bg-blue-700 hover:bg-blue-600 cursor-pointer p-3"
+              className="bg-blue-700 hover:bg-blue-600 text-white cursor-pointer"
               title="Adicionar novo motorista"
-              size={"lg"}
+              size="lg"
               onClick={handleOpenAdd}
             >
               <Plus size={18} /> Novo Motorista

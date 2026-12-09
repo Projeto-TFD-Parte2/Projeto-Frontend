@@ -50,20 +50,20 @@ export default function Toolbar<TData>({
   };
 
   return (
-    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
       <div className="relative flex-1">
-        <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={searchValue}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={searchPlaceholder}
-          className="pl-8 bg-background py-5 disabled:bg-background/80"
+          className="h-10 pl-9 bg-card"
           aria-label="Pesquisar"
         />
       </div>
       {statusFilter ? (
         <Select value={statusValue} onValueChange={onStatusChange}>
-          <SelectTrigger className="sm:w-40 bg-background py-5" aria-label="Filtrar por status">
+          <SelectTrigger className="w-full sm:w-48 h-10 bg-card" aria-label="Filtrar por status">
             <SelectValue placeholder={statusFilter.placeholder ?? "Filtrar por status"} />
           </SelectTrigger>
           <SelectContent>

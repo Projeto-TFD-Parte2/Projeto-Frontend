@@ -45,14 +45,21 @@ export default function UsuariosPage() {
 
   return (
     <>
-      <div className="flex flex-col gap-8">
-        <div className="flex justify-between">
-          <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Usuários Cadastrados</h1>
+      <div className="flex flex-col gap-7">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-[26px] font-bold tracking-tight text-slate-950 dark:text-white">
+              Usuários Cadastrados
+            </h1>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              Gerencie contas de administradores, motoristas e redefinição de senhas
+            </p>
+          </div>
 
           <Button
-            className="bg-blue-700 hover:bg-blue-600 cursor-pointer p-3"
+            className="bg-blue-700 hover:bg-blue-600 text-white cursor-pointer"
             title="Criar administrador"
-            size={"lg"}
+            size="lg"
             onClick={handleOpenAdd}
           >
             <Plus size={18} /> Novo Administrador
