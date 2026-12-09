@@ -305,8 +305,8 @@ function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <div className="border-b border-slate-200 bg-slate-50/80 px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-colors">
+      <div className="border-b border-border bg-slate-50/80 px-6 py-4 dark:bg-slate-800/40">
         <h2 className="text-lg font-bold text-slate-900 dark:text-white">
           {title}
         </h2>
@@ -323,7 +323,7 @@ function SectionCard({
 
 function EmptyTabState({ message }: { message: string }) {
   return (
-    <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+    <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center text-sm font-medium text-slate-600 dark:text-slate-400">
       {message}
     </div>
   );
@@ -355,7 +355,7 @@ export default function EsusCidadaoDetalhesPage() {
           </Button>
         </div>
 
-        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white py-20 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card py-20 shadow-xs">
           <LoaderCircle className="animate-spin text-blue-600" size={32} />
           <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
             Carregando prontuário e detalhes do cidadão no e-SUS...
@@ -507,7 +507,7 @@ export default function EsusCidadaoDetalhesPage() {
       </div>
 
       {/* Cabeçalho Resumo do Cidadão */}
-      <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <header className="rounded-2xl border border-border bg-card p-6 shadow-xs">
         <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
           <div className="flex items-start gap-4">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
@@ -551,7 +551,7 @@ export default function EsusCidadaoDetalhesPage() {
 
               <div className="mt-4 flex flex-wrap gap-2.5">
                 {cidadao.cpf && (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm sm:text-base dark:border-slate-700 dark:bg-slate-800/80">
+                  <div className="rounded-xl border border-border bg-slate-50 px-3.5 py-2 text-sm sm:text-base dark:bg-slate-800/80">
                     <span className="font-medium text-slate-600 dark:text-slate-300">
                       CPF:{" "}
                     </span>
@@ -561,7 +561,7 @@ export default function EsusCidadaoDetalhesPage() {
                   </div>
                 )}
                 {cidadao.cns && (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm sm:text-base dark:border-slate-700 dark:bg-slate-800/80">
+                  <div className="rounded-xl border border-border bg-slate-50 px-3.5 py-2 text-sm sm:text-base dark:bg-slate-800/80">
                     <span className="font-medium text-slate-600 dark:text-slate-300">
                       CNS:{" "}
                     </span>
@@ -571,7 +571,7 @@ export default function EsusCidadaoDetalhesPage() {
                   </div>
                 )}
                 {cidadao.dataNascimento && (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm sm:text-base dark:border-slate-700 dark:bg-slate-800/80">
+                  <div className="rounded-xl border border-border bg-slate-50 px-3.5 py-2 text-sm sm:text-base dark:bg-slate-800/80">
                     <span className="font-medium text-slate-600 dark:text-slate-300">
                       Nascimento:{" "}
                     </span>
@@ -582,7 +582,7 @@ export default function EsusCidadaoDetalhesPage() {
                   </div>
                 )}
                 {cidadao.sexo && (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm sm:text-base dark:border-slate-700 dark:bg-slate-800/80">
+                  <div className="rounded-xl border border-border bg-slate-50 px-3.5 py-2 text-sm sm:text-base dark:bg-slate-800/80">
                     <span className="font-medium text-slate-600 dark:text-slate-300">
                       Sexo:{" "}
                     </span>
@@ -620,7 +620,7 @@ export default function EsusCidadaoDetalhesPage() {
       </header>
 
       {/* Navegação por Abas */}
-      <div className="overflow-x-auto border-b border-slate-200 dark:border-slate-800">
+      <div className="overflow-x-auto border-b border-border">
         <nav className="flex min-w-max gap-1" aria-label="Abas de detalhes">
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -656,7 +656,7 @@ export default function EsusCidadaoDetalhesPage() {
       </div>
 
       {/* Conteúdo das Abas */}
-      <div className="min-h-[260px]">
+      <div key={activeTab} className="min-h-[260px] animate-tab-in">
         {activeTab === EsusDetalhesTab.PESSOAIS && (
           <DadosPessoaisTab cidadao={cidadao} />
         )}
@@ -1182,7 +1182,7 @@ function FamiliaMoradiaTab({
                       return (
                         <div
                           key={membro.id ?? idx}
-                          className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-800/50"
+                          className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-slate-50/80 p-4 transition-all duration-200 hover:border-blue-300 hover:shadow-xs dark:bg-slate-800/50 dark:hover:border-blue-800/80"
                         >
                           <div className="flex items-start gap-3.5">
                             <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
@@ -1371,9 +1371,9 @@ function AgendamentosTab({
         return (
           <div
             key={ag.id ?? idx}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+            className="rounded-2xl border border-border bg-card p-5 shadow-xs transition-all duration-200 hover:border-blue-300 hover:shadow-sm dark:hover:border-blue-800/80"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
                 <Calendar size={16} className="text-blue-600" />
                 <span>
@@ -1458,9 +1458,9 @@ function VisitasTab({ visitas }: { visitas: EsusVisitaDomiciliar[] }) {
       {lista.map((visita, idx) => (
         <div
           key={visita?.id ?? idx}
-          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+          className="rounded-2xl border border-border bg-card p-5 shadow-xs transition-all duration-200 hover:border-blue-300 hover:shadow-sm dark:hover:border-blue-800/80"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
               <ClipboardList size={16} className="text-emerald-600" />
               <span>

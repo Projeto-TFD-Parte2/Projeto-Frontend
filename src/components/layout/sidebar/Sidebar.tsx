@@ -30,14 +30,19 @@ const Sidebar = () => {
             <button
               key={item.id}
               onClick={() => router.push(item.path)}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all duration-150 cursor-pointer text-left ${
+              className={`group w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all duration-150 cursor-pointer text-left ${
                 isActive
                   ? "bg-blue-600/25 text-white font-semibold border-l-4 border-blue-400 pl-3 shadow-xs"
                   : "text-slate-300 hover:bg-white/8 hover:text-white font-medium"
               }`}
             >
-              <Icon size={19} className={isActive ? "text-blue-300" : "text-slate-400"} />
-              <span className="text-sm">{item.label}</span>
+              <Icon
+                size={19}
+                className={`transition-transform duration-150 group-hover:scale-105 ${isActive ? "text-blue-300" : "text-slate-400 group-hover:text-slate-200"}`}
+              />
+              <span className="text-sm transition-transform duration-150 group-hover:translate-x-0.5">
+                {item.label}
+              </span>
             </button>
           );
         })}

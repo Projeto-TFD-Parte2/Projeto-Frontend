@@ -29,7 +29,7 @@ export default function ViagemDetalhesView({ viagem }: ViagemDetalhesViewProps) 
   return (
     <div className="flex flex-col gap-5 max-h-[80vh] overflow-y-auto pr-1">
       {/* Banner de Rota e Horários */}
-      <div className="rounded-xl border border-blue-100 dark:border-blue-900/40 bg-gradient-to-r from-blue-50/60 to-indigo-50/40 dark:from-blue-950/40 dark:to-indigo-950/30 p-4 shadow-2xs">
+      <div className="rounded-xl border border-blue-300/80 dark:border-blue-900/50 bg-gradient-to-r from-blue-50/70 to-indigo-50/50 dark:from-blue-950/40 dark:to-indigo-950/30 p-4 shadow-2xs">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2.5">
             <div className="flex size-9 items-center justify-center rounded-lg bg-blue-600 text-white shadow-2xs">

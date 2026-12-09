@@ -99,7 +99,7 @@ export default function DashboardPage() {
                           </div>
                           <div className="h-2.5 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-blue-600 dark:bg-blue-500 rounded-full transition-all duration-300"
+                              className="h-full bg-blue-600 dark:bg-blue-500 rounded-full transition-all duration-500 ease-out"
                               style={{ width: `${percentage}%` }}
                             />
                           </div>

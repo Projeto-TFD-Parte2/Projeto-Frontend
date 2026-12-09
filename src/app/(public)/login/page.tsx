@@ -13,7 +13,7 @@ export default function Login() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-100 dark:bg-slate-950 transition-colors">
       <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-md animate-fade-up">
           <div className="bg-card rounded-2xl p-8 sm:p-10 shadow-lg border border-border">
             <div className="flex flex-col items-center text-center mb-8">
               <div className="flex size-14 items-center justify-center rounded-2xl bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300 mb-4">

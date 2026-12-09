@@ -308,7 +308,7 @@ export default function EsusSearchPage() {
         </div>
       </header>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-xs">
         <form
           onSubmit={handleSubmit}
           className="flex flex-col gap-3 sm:flex-row sm:items-end"
@@ -367,7 +367,7 @@ export default function EsusSearchPage() {
 
       {searchMutation.isError && (
         <div
-          className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+          className="animate-fade-up flex items-start gap-3 rounded-xl border border-red-300 bg-red-50 p-4 text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
           role="alert"
         >
           <AlertCircle className="mt-0.5 shrink-0" size={19} />
@@ -383,7 +383,7 @@ export default function EsusSearchPage() {
       )}
 
       {notFound && !searchMutation.isError && (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
+        <div className="animate-fade-up rounded-2xl border border-border bg-card p-8 text-center">
           <UserRoundSearch
             className="mx-auto mb-3 text-slate-400"
             size={30}
@@ -400,8 +400,8 @@ export default function EsusSearchPage() {
       )}
 
       {citizen && !notFound && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-6 py-5 dark:border-slate-800">
+        <div className="animate-fade-up overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
+          <div className="flex items-center justify-between gap-3 border-b border-border bg-slate-50/80 px-6 py-5 dark:bg-slate-800/40">
             <div className="flex items-center gap-3">
               <CheckCircle2
                 className="text-emerald-600 dark:text-emerald-400"
