@@ -3,7 +3,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { CheckCircle2, LoaderCircle } from "lucide-react";
 
-import { authConstants } from "@/src/constants/auth.constants";
 import {
   COLD_START_CONFIG,
   ColdStartMessage,
@@ -12,12 +11,21 @@ import {
 import {
   getColdStartServerSnapshot,
   getColdStartSnapshot,
+  isColdStartAlertEnabled,
+  setColdStartAlertEnabled,
   subscribeColdStart,
   triggerInitialWarmupPing,
 } from "@/src/services/api/coldStartMonitor";
 import { providerPubic } from "@/src/services/api/provider";
 
-export default function ColdStartAlert() {
+interface ColdStartAlertProps {
+  enabled?: boolean;
+}
+
+export default function ColdStartAlert({ enabled = false }: ColdStartAlertProps) {
+  setColdStartAlertEnabled(enabled);
+
+  const isEnabled = isColdStartAlertEnabled();
   const { status, startedAt } = useSyncExternalStore(
     subscribeColdStart,
     getColdStartSnapshot,
@@ -27,9 +35,10 @@ export default function ColdStartAlert() {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
   useEffect(() => {
-    if (!authConstants.ENABLE_COLD_START_ALERT) return;
+    setColdStartAlertEnabled(enabled);
+    if (!isColdStartAlertEnabled()) return;
     triggerInitialWarmupPing(providerPubic);
-  }, []);
+  }, [enabled]);
 
   useEffect(() => {
     if (status !== ColdStartStatus.STARTING || !startedAt) {
@@ -52,10 +61,7 @@ export default function ColdStartAlert() {
     return () => clearInterval(interval);
   }, [status, startedAt]);
 
-  if (
-    !authConstants.ENABLE_COLD_START_ALERT ||
-    status === ColdStartStatus.IDLE
-  ) {
+  if (!isEnabled || status === ColdStartStatus.IDLE) {
     return null;
   }
 
@@ -65,9 +71,15 @@ export default function ColdStartAlert() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed right-4 bottom-4 left-4 z-[60] sm:left-auto sm:w-96 animate-fade-up"
+      className="fixed top-5 left-1/2 z-[100] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 animate-fade-up"
     >
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xl">
+      <div
+        className={`overflow-hidden rounded-2xl border bg-card shadow-xl ${
+          isReady
+            ? "border-emerald-400/80 ring-4 ring-emerald-500/10 dark:border-emerald-600/70"
+            : "border-blue-400/80 ring-4 ring-blue-500/10 dark:border-blue-500/70"
+        }`}
+      >
         <div className="flex items-start gap-3.5 p-4">
           <div
             className={`mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl ${
@@ -92,7 +104,7 @@ export default function ColdStartAlert() {
               </p>
 
               {!isReady && elapsedSeconds > 0 && (
-                <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <span className="shrink-0 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold tabular-nums text-blue-700 dark:bg-blue-950 dark:text-blue-300">
                   {elapsedSeconds}s
                 </span>
               )}

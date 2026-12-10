@@ -1,10 +1,14 @@
 import { authConstants } from "@/src/constants/auth.constants";
 import {
   COLD_START_CONFIG,
+  ColdStartRoutePattern,
   ColdStartStatus,
-  ColdStartStorageKey,
 } from "@/src/enums";
-import type { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from "axios";
+import type {
+  AxiosError,
+  AxiosInstance,
+  InternalAxiosRequestConfig,
+} from "axios";
 
 export type ColdStartSnapshot = {
   status: ColdStartStatus;
@@ -23,13 +27,21 @@ let snapshot: ColdStartSnapshot = {
 const listeners = new Set<() => void>();
 const pendingColdRequests = new Set<number>();
 
+let runtimeEnabled = authConstants.ENABLE_COLD_START_ALERT;
 let nextRequestId = 1;
 let lastWarmAtMemory: number | null = null;
-let storageHydrated = false;
 let firstPendingStartedAt: number | null = null;
 let detectionTimer: ReturnType<typeof setTimeout> | null = null;
 let readyTimer: ReturnType<typeof setTimeout> | null = null;
 let initialPingTriggered = false;
+
+export function setColdStartAlertEnabled(enabled: boolean) {
+  runtimeEnabled = enabled || authConstants.ENABLE_COLD_START_ALERT;
+}
+
+export function isColdStartAlertEnabled(): boolean {
+  return runtimeEnabled || authConstants.ENABLE_COLD_START_ALERT;
+}
 
 function emitChange() {
   listeners.forEach((listener) => listener());
@@ -47,30 +59,29 @@ function setSnapshot(next: ColdStartSnapshot) {
   emitChange();
 }
 
-function getLastWarmAt(): number | null {
-  if (typeof window === "undefined") return null;
+export function isApiConfirmedWarm(): boolean {
+  if (!lastWarmAtMemory) return false;
 
-  if (!storageHydrated) {
-    storageHydrated = true;
-    try {
-      const raw = sessionStorage.getItem(ColdStartStorageKey.LAST_WARM_AT);
-      const parsed = raw ? Number(raw) : NaN;
-      if (Number.isFinite(parsed) && parsed > 0) {
-        lastWarmAtMemory = parsed;
-      }
-    } catch {
-      // Ignora indisponibilidade de sessionStorage
-    }
-  }
-
-  return lastWarmAtMemory;
+  return Date.now() - lastWarmAtMemory < COLD_START_CONFIG.WARM_WINDOW_MS;
 }
 
-export function isApiConfirmedWarm(): boolean {
-  const lastWarmAt = getLastWarmAt();
-  if (!lastWarmAt) return false;
+function shouldTrackRequest(url?: string): boolean {
+  const normalizedUrl = (url ?? "").toLowerCase();
 
-  return Date.now() - lastWarmAt < COLD_START_CONFIG.WARM_WINDOW_MS;
+  // Rotas de autenticação e healthcheck nunca devem demorar >1.8s com servidor e banco aquecidos
+  if (
+    normalizedUrl.includes(ColdStartRoutePattern.AUTH) ||
+    normalizedUrl.includes(ColdStartRoutePattern.HEALTH)
+  ) {
+    return true;
+  }
+
+  // Consulta externa ao e-SUS pode demorar mesmo com a API aquecida: só monitora se a API estiver fria
+  if (normalizedUrl.includes(ColdStartRoutePattern.ESUS)) {
+    return !isApiConfirmedWarm();
+  }
+
+  return !isApiConfirmedWarm();
 }
 
 function clearTimers() {
@@ -85,18 +96,7 @@ function clearTimers() {
 }
 
 function markApiWarm() {
-  const now = Date.now();
-  lastWarmAtMemory = now;
-  storageHydrated = true;
-
-  if (typeof window !== "undefined") {
-    try {
-      sessionStorage.setItem(ColdStartStorageKey.LAST_WARM_AT, String(now));
-    } catch {
-      // Ignora indisponibilidade de sessionStorage
-    }
-  }
-
+  lastWarmAtMemory = Date.now();
   pendingColdRequests.clear();
   firstPendingStartedAt = null;
 
@@ -116,7 +116,10 @@ function markApiWarm() {
   }
 }
 
-function handleTrackedRequestEnd(reqId: number | undefined, isServerAwake: boolean) {
+function handleTrackedRequestEnd(
+  reqId: number | undefined,
+  isServerAwake: boolean,
+) {
   if (isServerAwake) {
     markApiWarm();
     return;
@@ -137,14 +140,11 @@ function handleTrackedRequestEnd(reqId: number | undefined, isServerAwake: boole
 
 export function attachColdStartInterceptors(instance: AxiosInstance) {
   instance.interceptors.request.use((config: TrackedRequestConfig) => {
-    if (
-      typeof window === "undefined" ||
-      !authConstants.ENABLE_COLD_START_ALERT
-    ) {
+    if (typeof window === "undefined" || !isColdStartAlertEnabled()) {
       return config;
     }
 
-    if (isApiConfirmedWarm()) {
+    if (!shouldTrackRequest(config.url)) {
       return config;
     }
 
@@ -159,7 +159,7 @@ export function attachColdStartInterceptors(instance: AxiosInstance) {
     if (!detectionTimer && snapshot.status !== ColdStartStatus.STARTING) {
       detectionTimer = setTimeout(() => {
         detectionTimer = null;
-        if (pendingColdRequests.size > 0 && !isApiConfirmedWarm()) {
+        if (pendingColdRequests.size > 0) {
           setSnapshot({
             status: ColdStartStatus.STARTING,
             startedAt: firstPendingStartedAt ?? Date.now(),
@@ -173,20 +173,28 @@ export function attachColdStartInterceptors(instance: AxiosInstance) {
 
   instance.interceptors.response.use(
     (response) => {
-      if (authConstants.ENABLE_COLD_START_ALERT) {
-        const reqId = (response.config as TrackedRequestConfig)?.__coldStartReqId;
+      if (isColdStartAlertEnabled()) {
+        const reqId = (response.config as TrackedRequestConfig)
+          ?.__coldStartReqId;
         handleTrackedRequestEnd(reqId, true);
       }
       return response;
     },
     (error: AxiosError) => {
-      if (authConstants.ENABLE_COLD_START_ALERT) {
-        const reqId = (error.config as TrackedRequestConfig | undefined)
-          ?.__coldStartReqId;
+      if (isColdStartAlertEnabled()) {
+        const config = error.config as TrackedRequestConfig | undefined;
+        const reqId = config?.__coldStartReqId;
+        const url = (config?.url ?? "").toLowerCase();
         const status = error.response?.status ?? error.status;
-        // Qualquer resposta HTTP < 500 (ex: 400, 401, 404) confirma que o container NestJS já acordou
-        const isServerAwake =
-          typeof status === "number" && status >= 200 && status < 500;
+
+        const isHealthRequest = url.includes(ColdStartRoutePattern.HEALTH);
+        const isServerAwake = isHealthRequest
+          ? typeof status === "number" && status >= 200 && status < 300
+          : typeof status === "number" &&
+            status >= 200 &&
+            status < 500 &&
+            status !== 408;
+
         handleTrackedRequestEnd(reqId, isServerAwake);
       }
       return Promise.reject(error);
@@ -197,7 +205,7 @@ export function attachColdStartInterceptors(instance: AxiosInstance) {
 export function triggerInitialWarmupPing(publicInstance: AxiosInstance) {
   if (
     typeof window === "undefined" ||
-    !authConstants.ENABLE_COLD_START_ALERT ||
+    !isColdStartAlertEnabled() ||
     initialPingTriggered
   ) {
     return;
@@ -214,7 +222,7 @@ export function triggerInitialWarmupPing(publicInstance: AxiosInstance) {
       timeout: COLD_START_CONFIG.HEALTH_PING_TIMEOUT_MS,
     })
     .catch(() => {
-      // Silencioso: falhas de rede/503 são tratadas pelo interceptor
+      // Silencioso: falhas de rede/503 durante o boot são tratadas pelo interceptor
     });
 }
 

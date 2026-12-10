@@ -1,14 +1,32 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { Field, FieldLabel } from "@/components/ui/field";
 import useLogin from "./useLogin";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import InputPassword from "@/src/components/ui/InputPassword";
-import { Bus, LoaderCircle } from "lucide-react";
+import { ColdStartMessage, ColdStartStatus } from "@/src/enums";
+import {
+  getColdStartServerSnapshot,
+  getColdStartSnapshot,
+  isColdStartAlertEnabled,
+  subscribeColdStart,
+} from "@/src/services/api/coldStartMonitor";
+import { Bus, LoaderCircle, Server } from "lucide-react";
 
 export default function Login() {
   const { form, onSubmit, loginMutation } = useLogin();
+  const coldStart = useSyncExternalStore(
+    subscribeColdStart,
+    getColdStartSnapshot,
+    getColdStartServerSnapshot,
+  );
+
+  const showColdStartHint =
+    isColdStartAlertEnabled() &&
+    loginMutation.isPending &&
+    coldStart.status === ColdStartStatus.STARTING;
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-100 dark:bg-slate-950 transition-colors">
@@ -72,6 +90,16 @@ export default function Login() {
                   "Entrar"
                 )}
               </Button>
+
+              {showColdStartHint && (
+                <div
+                  role="status"
+                  className="animate-fade-up flex items-start gap-2.5 rounded-xl border border-blue-300 bg-blue-50/90 px-3.5 py-3 text-xs font-medium text-blue-900 dark:border-blue-800/80 dark:bg-blue-950/50 dark:text-blue-200"
+                >
+                  <Server className="mt-0.5 size-4 shrink-0 text-blue-700 dark:text-blue-300" />
+                  <span>{ColdStartMessage.LOGIN_INLINE_HINT}</span>
+                </div>
+              )}
             </form>
           </div>
         </div>

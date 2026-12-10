@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import ColdStartAlert from "@/src/components/ui/ColdStartAlert";
+import { parseBooleanEnv } from "@/src/constants/auth.constants";
 import QueryProvider from "../providers/query-provider";
 import { ThemeProvider } from "../providers/theme-provider";
 
@@ -31,6 +32,11 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const enableColdStartAlert = parseBooleanEnv(
+    process.env.NEXT_PUBLIC_ENABLE_COLD_START_ALERT ??
+      process.env.ENABLE_COLD_START_ALERT,
+  );
+
   return (
     <html
       lang="pt-BR"
@@ -46,7 +52,7 @@ export default function RootLayout({
         >
           <QueryProvider>
             {children}
-            <ColdStartAlert />
+            <ColdStartAlert enabled={enableColdStartAlert} />
           </QueryProvider>
           <Toaster richColors position="top-right" />
         </ThemeProvider>
