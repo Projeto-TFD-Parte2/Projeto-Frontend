@@ -9,4 +9,5 @@ export const queryKeys = {
   USER_LOGADO: ["me"] as const,
   DASHBOARD_COMPLETO: ["dashboard"] as const,
   DASHBOARD_METRICAS: ["metricas"] as const,
+  BPA_PREVIEW: ["bpa_preview"] as const,
 };

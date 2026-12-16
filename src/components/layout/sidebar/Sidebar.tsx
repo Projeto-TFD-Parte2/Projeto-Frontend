@@ -11,7 +11,7 @@ const Sidebar = () => {
   const { menuItems, router, loading, pathname } = useSidebar();
 
   return (
-    <aside className="w-64 shrink-0 bg-[#172540] dark:bg-[#0f172a] border-r border-slate-800/40 dark:border-slate-800 text-slate-200 flex flex-col transition-colors duration-200">
+    <aside className="w-64 shrink-0 bg-[#172540] dark:bg-[#0f172a] border-r border-slate-800/40 dark:border-slate-800 text-slate-200 flex flex-col transition-colors duration-200 print:hidden">
       <div className="px-6 py-5 text-white font-bold text-xl tracking-tight flex items-center gap-3 border-b border-white/10">
         <div className="flex size-9 items-center justify-center rounded-xl bg-blue-500/20 text-blue-400">
           <Bus size={20} />
