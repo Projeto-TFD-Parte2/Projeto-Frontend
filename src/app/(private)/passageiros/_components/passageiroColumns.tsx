@@ -2,8 +2,8 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
-import { Pencil, RotateCcw, Trash2 } from "lucide-react";
-import { PassageiroType } from "@/src/types/passageiros.types";
+import { Pencil, RefreshCw, RotateCcw, Trash2 } from "lucide-react";
+import { PassageiroIdType, PassageiroType } from "@/src/types/passageiros.types";
 import { mascararCpf } from "@/src/utils/maskCpf";
 import Badge from "@/src/components/ui/Badge";
 
@@ -11,12 +11,16 @@ interface PassageiroColumnsProps {
   onEdit: (passageiro: PassageiroType) => void;
   onDelete: (passageiro: PassageiroType) => void;
   onReativar?: (passageiro: PassageiroType) => void;
+  onSyncEsus?: (passageiro: PassageiroType) => void;
+  syncingId?: PassageiroIdType | null;
 }
 
 export default function getPassageiroColumns({
   onEdit,
   onDelete,
   onReativar,
+  onSyncEsus,
+  syncingId,
 }: PassageiroColumnsProps): ColumnDef<PassageiroType>[] {
   return [
     {
@@ -78,16 +82,39 @@ export default function getPassageiroColumns({
       id: "actions",
       header: "Ações",
       cell: ({ row }) => {
-        const isAtivo = row.original.ativo !== false;
+        const passageiro = row.original;
+        const isAtivo = passageiro.ativo !== false;
+        const isSyncing = syncingId === passageiro.id;
+        const podeSincronizar = Boolean(passageiro.cpf || passageiro.cartaoSus || passageiro.esusId);
+        const ultimaSyncTexto = passageiro.esusSincronizadoEm
+          ? `Última sincronização: ${new Date(passageiro.esusSincronizadoEm).toLocaleString("pt-BR")}`
+          : "Ainda não sincronizado com o e-SUS";
 
         return (
           <div className="flex gap-1.5">
+            {onSyncEsus && (
+              <Button
+                title={
+                  podeSincronizar
+                    ? `Sincronizar com e-SUS (${ultimaSyncTexto})`
+                    : "Paciente sem CPF/CNS cadastrado para sincronizar no e-SUS"
+                }
+                className="cursor-pointer text-blue-600 hover:bg-blue-50 hover:text-blue-700 dark:text-blue-400 dark:hover:bg-blue-950/60 dark:hover:text-blue-300"
+                size="icon-sm"
+                variant="ghost"
+                disabled={!podeSincronizar || isSyncing}
+                onClick={() => onSyncEsus(passageiro)}
+              >
+                <RefreshCw className={`size-4 ${isSyncing ? "animate-spin" : ""}`} />
+              </Button>
+            )}
+
             <Button
               title="Editar passageiro"
               className="cursor-pointer text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
               size="icon-sm"
               variant="ghost"
-              onClick={() => onEdit(row.original)}
+              onClick={() => onEdit(passageiro)}
             >
               <Pencil className="size-4" />
             </Button>
@@ -98,7 +125,7 @@ export default function getPassageiroColumns({
                 className="cursor-pointer text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/60 dark:hover:text-red-300"
                 size="icon-sm"
                 variant="ghost"
-                onClick={() => onDelete(row.original)}
+                onClick={() => onDelete(passageiro)}
               >
                 <Trash2 className="size-4" />
               </Button>
@@ -108,7 +135,7 @@ export default function getPassageiroColumns({
                 className="cursor-pointer text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700 dark:text-emerald-400 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-300"
                 size="icon-sm"
                 variant="ghost"
-                onClick={() => onReativar?.(row.original)}
+                onClick={() => onReativar?.(passageiro)}
               >
                 <RotateCcw className="size-4" />
               </Button>

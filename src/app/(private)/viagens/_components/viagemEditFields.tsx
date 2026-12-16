@@ -1,19 +1,30 @@
 "use client";
 
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Controller, useFieldArray, useFormContext } from "react-hook-form";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Plus, Trash2, Users } from "lucide-react";
+import { LoaderCircle, Plus, Search, Trash2, Users } from "lucide-react";
 import Badge from "@/src/components/ui/Badge";
+import { queryKeys } from "@/src/constants/query-keys.constants";
+import { EsusDocumentoTamanho } from "@/src/enums";
+import { PassageiroRequests } from "@/src/services/api/passageiro/passageiroRequests";
+import {
+  extrairMensagemErroApi,
+  formatarDocumentoCpfCns,
+  isDocumentoCpfCnsValido,
+  limparDocumentoCpfCns,
+} from "@/src/utils/esusDocumento";
 import { VeiculoType } from "@/src/types/veiculos.types";
 import { CidadeType } from "@/src/types/cidade.types";
 import { PassageiroType } from "@/src/types/passageiros.types";
 import { TipoParticipacao } from "@/src/types/viagem.types";
 import { MotoristaType } from "@/src/types/motorista.types";
 import { EditViagemFormData } from "../_schemas/viagemSchema";
+import { toast } from "sonner";
 
 interface ViagemEditFieldsProps {
   veiculos: VeiculoType[];
@@ -35,36 +46,63 @@ export default function ViagemEditFields({ veiculos, motoristas, cidades, passag
     name: "pessoas",
   });
 
-  // State for adding a new passenger to the trip
-  const [novoPassageiroId, setNovoPassageiroId] = useState<string>("");
+  const queryClient = useQueryClient();
+
+  // State for adding a new passenger to the trip via e-SUS CPF/CNS lookup
+  const [documentoPassageiro, setDocumentoPassageiro] = useState<string>("");
   const [novoTipoParticipacao, setNovoTipoParticipacao] = useState<TipoParticipacao>(TipoParticipacao.Paciente);
   const [novaObservacao, setNovaObservacao] = useState<string>("");
+  const [buscandoEsus, setBuscandoEsus] = useState<boolean>(false);
+  const [erroBuscaEsus, setErroBuscaEsus] = useState<string | null>(null);
 
   const cidadeOrigemIdSelecionada = watch("cidadeOrigemId");
   const dataSaidaSelecionada = watch("dataSaida");
 
   const passageirosJaAdicionadosIds = new Set(fields.map((f) => f.pessoaId));
-  const passageirosDisponiveis = passageiros.filter(
-    (p) => !passageirosJaAdicionadosIds.has(p.id) && p.ativo !== false,
-  );
 
-  const handleAdicionarPassageiro = () => {
-    if (!novoPassageiroId) return;
+  const handleAdicionarPassageiro = async () => {
+    const documentoLimpo = limparDocumentoCpfCns(documentoPassageiro);
 
-    const pessoa = passageiros.find((p) => p.id === Number(novoPassageiroId));
-    if (!pessoa) return;
+    if (!isDocumentoCpfCnsValido(documentoLimpo)) {
+      setErroBuscaEsus("Informe um CPF (11 dígitos) ou Cartão SUS (15 dígitos).");
+      return;
+    }
 
-    append({
-      pessoaId: pessoa.id,
-      tipoParticipacao: novoTipoParticipacao,
-      observacao: novaObservacao.trim() ? novaObservacao.trim() : undefined,
-      nome: pessoa.nome,
-      cpf: pessoa.cpf,
-    });
+    setErroBuscaEsus(null);
+    setBuscandoEsus(true);
 
-    setNovoPassageiroId("");
-    setNovoTipoParticipacao(TipoParticipacao.Paciente);
-    setNovaObservacao("");
+    try {
+      const pessoa = await PassageiroRequests.createByEsus(documentoLimpo);
+
+      if (passageirosJaAdicionadosIds.has(pessoa.id)) {
+        setErroBuscaEsus(`${pessoa.nome} já está vinculado(a) a esta viagem.`);
+        return;
+      }
+
+      append({
+        pessoaId: pessoa.id,
+        tipoParticipacao: novoTipoParticipacao,
+        observacao: novaObservacao.trim() ? novaObservacao.trim() : undefined,
+        nome: pessoa.nome,
+        cpf: pessoa.cpf,
+      });
+
+      queryClient.invalidateQueries({ queryKey: queryKeys.PASSAGEIROS });
+      toast.success(`${pessoa.nome} adicionado(a) à viagem via e-SUS!`);
+
+      setDocumentoPassageiro("");
+      setNovoTipoParticipacao(TipoParticipacao.Paciente);
+      setNovaObservacao("");
+    } catch (error) {
+      const mensagem = extrairMensagemErroApi(
+        error,
+        "Não foi possível localizar o paciente no e-SUS.",
+      );
+      setErroBuscaEsus(mensagem);
+      toast.error(mensagem);
+    } finally {
+      setBuscandoEsus(false);
+    }
   };
 
   return (
@@ -316,31 +354,42 @@ export default function ViagemEditFields({ veiculos, motoristas, cidades, passag
           </div>
         )}
 
-        {/* Adicionar Passageiro */}
+        {/* Adicionar Passageiro via CPF/CNS (e-SUS) */}
         <div className="mt-2 flex flex-col gap-2 border-t dark:border-slate-800 pt-3">
-          <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Adicionar passageiro à viagem:</span>
+          <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+            Incluir passageiro pelo CPF ou Cartão SUS (busca automática no e-SUS):
+          </span>
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-end">
             <div className="sm:col-span-5">
-              <Select value={novoPassageiroId} onValueChange={setNovoPassageiroId}>
-                <SelectTrigger className="w-full bg-card h-9 text-sm">
-                  <SelectValue placeholder="Selecione o passageiro" />
-                </SelectTrigger>
-
-                <SelectContent>
-                  {passageirosDisponiveis.map((p) => (
-                    <SelectItem key={p.id} value={String(p.id)} className="text-xs">
-                      {p.nome} {p.cpf ? `(${p.cpf})` : ""}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <div className="relative">
+                <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  inputMode="numeric"
+                  maxLength={EsusDocumentoTamanho.INPUT_MAX_LENGTH}
+                  placeholder="CPF ou CNS (11 ou 15 dígitos)"
+                  value={documentoPassageiro}
+                  onChange={(e) => {
+                    setDocumentoPassageiro(formatarDocumentoCpfCns(e.target.value));
+                    if (erroBuscaEsus) setErroBuscaEsus(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      void handleAdicionarPassageiro();
+                    }
+                  }}
+                  disabled={buscandoEsus}
+                  className="bg-card h-9 pl-8 font-mono text-sm"
+                />
+              </div>
             </div>
 
             <div className="sm:col-span-3">
               <Select
                 value={novoTipoParticipacao}
                 onValueChange={(val) => setNovoTipoParticipacao(val as TipoParticipacao)}
+                disabled={buscandoEsus}
               >
                 <SelectTrigger className="w-full bg-card h-9 text-sm">
                   <SelectValue placeholder="Tipo" />
@@ -362,6 +411,7 @@ export default function ViagemEditFields({ veiculos, motoristas, cidades, passag
                 placeholder="Obs. (opcional)"
                 value={novaObservacao}
                 onChange={(e) => setNovaObservacao(e.target.value)}
+                disabled={buscandoEsus}
                 className="bg-card h-9 text-sm"
               />
             </div>
@@ -372,14 +422,18 @@ export default function ViagemEditFields({ veiculos, motoristas, cidades, passag
                 variant="outline"
                 size="sm"
                 className="w-full h-9 cursor-pointer bg-blue-600 text-white hover:bg-blue-500 hover:text-white"
-                disabled={!novoPassageiroId}
-                onClick={handleAdicionarPassageiro}
-                title="Adicionar à viagem"
+                disabled={buscandoEsus || !isDocumentoCpfCnsValido(documentoPassageiro)}
+                onClick={() => void handleAdicionarPassageiro()}
+                title="Buscar no e-SUS e adicionar à viagem"
               >
-                <Plus className="size-4" />
+                {buscandoEsus ? <LoaderCircle className="size-4 animate-spin" /> : <Plus className="size-4" />}
               </Button>
             </div>
           </div>
+
+          {erroBuscaEsus && (
+            <p className="text-xs font-medium text-destructive">{erroBuscaEsus}</p>
+          )}
         </div>
       </section>
     </div>

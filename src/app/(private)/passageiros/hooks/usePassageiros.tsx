@@ -2,13 +2,20 @@
 
 import { PassageiroType } from "@/src/types/passageiros.types";
 import { useState } from "react";
-import { PassageiroFormData, passageiroSchema } from "../_schemas/passageiroSchema";
+import {
+  IncluirPassageiroEsusFormData,
+  incluirPassageiroEsusSchema,
+  PassageiroFormData,
+  passageiroSchema,
+} from "../_schemas/passageiroSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { usePassageirosQuery } from "./usePassageirosQuery";
 import { useCreatePassageiro } from "./useCreatePassageiro";
 import { useEditPassageiro } from "./useEditPassageiro";
 import { useDeletePassageiro } from "./useDeletePassageiro";
+import { useSyncPassageiroEsus } from "./useSyncPassageiroEsus";
+import { limparDocumentoCpfCns } from "@/src/utils/esusDocumento";
 import { toast } from "sonner";
 
 export default function usePassageiros() {
@@ -16,6 +23,13 @@ export default function usePassageiros() {
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [passageiroSelecionado, setPassageiroSelecionado] = useState<null | PassageiroType>(null);
   const [isEditing, setIsEditing] = useState<boolean>(false);
+
+  const createForm = useForm<IncluirPassageiroEsusFormData>({
+    resolver: zodResolver(incluirPassageiroEsusSchema),
+    defaultValues: {
+      documento: "",
+    },
+  });
 
   const form = useForm<PassageiroFormData>({
     resolver: zodResolver(passageiroSchema),
@@ -39,18 +53,15 @@ export default function usePassageiros() {
 
   const deletePassageiroMutation = useDeletePassageiro();
 
+  const syncPassageiroEsusMutation = useSyncPassageiroEsus();
+
   const handleOpenAdd = () => {
-    form.reset({
-      nome: "",
-      cpf: "",
-      cartaoSus: "",
-      telefone: "",
-      dataNascimento: "",
-      endereco: "",
-      municipio: "",
+    createForm.reset({
+      documento: "",
     });
 
     setIsEditing(false);
+    setPassageiroSelecionado(null);
     setIsModalOpen(true);
   };
 
@@ -76,7 +87,15 @@ export default function usePassageiros() {
     setIsConfirmModalOpen(true);
   };
 
-  const onSubmit = async (data: PassageiroFormData) => {
+  const onSubmitCreate = async (data: IncluirPassageiroEsusFormData) => {
+    const documentoLimpo = limparDocumentoCpfCns(data.documento);
+    await createPassageiroMutation.mutateAsync(documentoLimpo);
+    setIsModalOpen(false);
+  };
+
+  const onSubmitEdit = async (data: PassageiroFormData) => {
+    if (!passageiroSelecionado) return;
+
     const formatedDate = {
       ...data,
       cpf: data.cpf === "" ? null : data.cpf,
@@ -87,14 +106,7 @@ export default function usePassageiros() {
       municipio: data.municipio === "" ? null : data.municipio,
     };
 
-    if (isEditing && passageiroSelecionado) {
-      await editPassageiroMutation.mutateAsync({ id: passageiroSelecionado.id, data: formatedDate });
-      setIsModalOpen(false);
-
-      return;
-    }
-
-    await createPassageiroMutation.mutateAsync(formatedDate);
+    await editPassageiroMutation.mutateAsync({ id: passageiroSelecionado.id, data: formatedDate });
     setIsModalOpen(false);
   };
 
@@ -120,15 +132,23 @@ export default function usePassageiros() {
     });
   };
 
+  const handleSyncEsus = async (passageiro: PassageiroType) => {
+    await syncPassageiroEsusMutation.mutateAsync(passageiro.id);
+  };
+
   return {
     handleDelete,
     handleReativar,
+    handleSyncEsus,
+    syncingPassageiroId: syncPassageiroEsusMutation.syncingId,
     isModalOpen,
     setIsModalOpen,
     handleOpenEdit,
     handleOpenAdd,
+    createForm,
     form,
-    onSubmit,
+    onSubmitCreate,
+    onSubmitEdit,
     onSubmitDelete,
     isLoading,
     data,

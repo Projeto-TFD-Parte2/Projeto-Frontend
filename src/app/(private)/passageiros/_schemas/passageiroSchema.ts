@@ -1,4 +1,17 @@
 import { z } from "zod/v4";
+import { isDocumentoCpfCnsValido } from "@/src/utils/esusDocumento";
+
+export const incluirPassageiroEsusSchema = z.object({
+  documento: z
+    .string()
+    .trim()
+    .refine(
+      (value) => isDocumentoCpfCnsValido(value),
+      "Informe um CPF com 11 dígitos ou Cartão SUS (CNS) com 15 dígitos",
+    ),
+});
+
+export type IncluirPassageiroEsusFormData = z.infer<typeof incluirPassageiroEsusSchema>;
 
 export const passageiroSchema = z.object({
   nome: z.string().min(3, "Informe o nome do passageiro"),

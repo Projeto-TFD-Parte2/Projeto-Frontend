@@ -2,6 +2,7 @@ export type PassageiroIdType = number;
 
 export type PassageiroType = {
   id: PassageiroIdType;
+  esusId?: string | null;
   nome: string;
   cpf: string | null;
   cartaoSus: string | null;
@@ -9,6 +10,7 @@ export type PassageiroType = {
   telefone: string | null;
   endereco: string | null;
   municipio: string | null;
+  esusSincronizadoEm?: string | null;
   ativo?: boolean;
   createdAt: string;
   updatedAt: string;

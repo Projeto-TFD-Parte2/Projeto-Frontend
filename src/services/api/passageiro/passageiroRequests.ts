@@ -33,6 +33,18 @@ export class PassageiroRequests {
     return data;
   }
 
+  static async createByEsus(documento: string, forceSync = false): Promise<PassageiroType> {
+    const { data } = await provider.post(`${this.BASE_ROUTE}/esus`, { documento, forceSync });
+
+    return data;
+  }
+
+  static async syncByEsus(id: PassageiroIdType): Promise<PassageiroType> {
+    const { data } = await provider.post(`${this.BASE_ROUTE}/${id}/sincronizar-esus`);
+
+    return data;
+  }
+
   static async edit({ id, dataEdit }: { id: PassageiroIdType; dataEdit: EditPassageiroType }): Promise<PassageiroType> {
     const { data } = await provider.patch(`${this.BASE_ROUTE}/${id}`, dataEdit);
 

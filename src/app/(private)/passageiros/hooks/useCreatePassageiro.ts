@@ -2,7 +2,7 @@
 
 import { queryKeys } from "@/src/constants/query-keys.constants";
 import { PassageiroRequests } from "@/src/services/api/passageiro/passageiroRequests";
-import { CreatePassageiroType } from "@/src/types/passageiros.types";
+import { extrairMensagemErroApi } from "@/src/utils/esusDocumento";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -10,18 +10,23 @@ export function useCreatePassageiro() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (data: CreatePassageiroType) => PassageiroRequests.create(data),
+    mutationFn: async (documento: string) => PassageiroRequests.createByEsus(documento),
 
-    onSuccess() {
+    onSuccess(paciente) {
       queryClient.invalidateQueries({
         queryKey: queryKeys.PASSAGEIROS,
       });
 
-      toast.success("Passageiro registrado com sucesso!");
+      toast.success(`Paciente ${paciente.nome} incluído(a) via e-SUS com sucesso!`);
     },
 
-    onError() {
-      toast.error("Erro ao registrar o passageiro.");
+    onError(error) {
+      toast.error(
+        extrairMensagemErroApi(
+          error,
+          "Não foi possível consultar o paciente no e-SUS. Verifique o CPF/CNS informado.",
+        ),
+      );
     },
   });
 }
