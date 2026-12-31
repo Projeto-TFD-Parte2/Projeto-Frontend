@@ -13,6 +13,7 @@ export type EsusNamedItem = {
 
 export type EsusCidadaoVisualizacao = {
   id: string;
+  detalhesToken?: string | null;
   cpf?: string | null;
   cns?: string | null;
   justificativaNaoPossuiCpf?: string | null;
@@ -167,6 +168,7 @@ export type EsusFamilia = {
   numeroMembros?: number | null;
   cidadaosTerritorioBasico?: Array<{
     id?: string | null;
+    detalhesToken?: string | null;
     nome?: string | null;
     nomeSocial?: string | null;
     sexo?: string | null;

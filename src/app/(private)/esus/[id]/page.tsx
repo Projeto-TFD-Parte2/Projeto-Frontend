@@ -261,7 +261,13 @@ function getErrorMessage(error: unknown): string {
     const msg = response?.data?.message;
     if (typeof msg === "string" && msg.trim()) return msg;
     if (Array.isArray(msg) && msg.length > 0) return msg.join(", ");
+    if (response?.status === 403) {
+      return "Link de acesso inválido, expirado ou sem permissão. Volte para a busca e consulte novamente por CPF ou CNS.";
+    }
     if (response?.status === 404) return "Cidadão não encontrado no e-SUS.";
+    if (response?.status === 429) {
+      return "Muitas consultas em sequência. Aguarde alguns segundos antes de tentar novamente.";
+    }
   }
 
   return "Não foi possível carregar os detalhes do cidadão no e-SUS.";
@@ -1234,14 +1240,14 @@ function FamiliaMoradiaTab({
                             </div>
                           </div>
 
-                          {membro.id && membro.id !== cidadao.id && (
+                          {membro.detalhesToken && membro.id !== cidadao.id && (
                             <Button
                               asChild
                               size="default"
                               className="bg-blue-700 text-white hover:bg-blue-600"
                             >
                               <Link
-                                href={`${Rotas.Esus}/${encodeURIComponent(membro.id)}`}
+                                href={`${Rotas.Esus}/${encodeURIComponent(membro.detalhesToken)}`}
                               >
                                 <Search className="mr-2" size={17} />
                                 Ver detalhes

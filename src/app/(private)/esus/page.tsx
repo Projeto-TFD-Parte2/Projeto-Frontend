@@ -168,8 +168,16 @@ function getErrorMessage(error: unknown): string {
 
     if (message) return message;
 
+    if (response?.status === 403) {
+      return "Acesso restrito a administradores.";
+    }
+
     if (response?.status === 404) {
       return "Nenhum cidadão encontrado com esse documento.";
+    }
+
+    if (response?.status === 429) {
+      return "Muitas consultas em sequência. Aguarde alguns segundos e tente novamente.";
     }
 
     if (response?.status === 401) {
@@ -196,14 +204,19 @@ export default function EsusSearchPage() {
         citizen?: unknown;
       };
 
-      if (typeof parsed.documento === "string") {
-        setDocumento(formatarDocumentoInput(parsed.documento));
-      }
-
       const savedCitizen = asRecord(parsed.citizen);
-      if (savedCitizen && Object.keys(savedCitizen).length > 0) {
+      const hasSignedToken =
+        typeof savedCitizen?.detalhesToken === "string" &&
+        savedCitizen.detalhesToken.length > 0;
+
+      if (savedCitizen && Object.keys(savedCitizen).length > 0 && hasSignedToken) {
+        if (typeof parsed.documento === "string") {
+          setDocumento(formatarDocumentoInput(parsed.documento));
+        }
         setCitizen(savedCitizen);
         setNotFound(false);
+      } else {
+        clearEsusLastSearch();
       }
     } catch {
       clearEsusLastSearch();
@@ -277,7 +290,9 @@ export default function EsusSearchPage() {
     clearEsusLastSearch();
   }
 
-  const citizenId = citizen ? getField(citizen, ["id"]) : null;
+  const citizenDetailsToken = citizen
+    ? getField(citizen, ["detalhesToken"])
+    : null;
 
   const displayFields = citizen
     ? fieldAliases
@@ -420,14 +435,14 @@ export default function EsusSearchPage() {
             </div>
 
             <div className="flex items-center gap-2.5">
-              {citizenId && (
+              {citizenDetailsToken && (
                 <Button
                   asChild
                   size="default"
                   title="Ver mais informações do cidadão"
                   className="bg-blue-700 text-white hover:bg-blue-600"
                 >
-                  <Link href={`${Rotas.Esus}/${encodeURIComponent(citizenId)}`}>
+                  <Link href={`${Rotas.Esus}/${encodeURIComponent(citizenDetailsToken)}`}>
                     <Search className="mr-2" size={17} />
                     Ver detalhes
                   </Link>
